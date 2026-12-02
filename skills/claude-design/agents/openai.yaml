@@ -1,0 +1,14 @@
+interface:
+  display_name: Claude Design
+  short_description: Create HTML artboards on an interactive canvas
+  default_prompt: Use $claude-design to create editable HTML artboards on a shared
+    canvas.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

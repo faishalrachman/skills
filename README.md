@@ -43,6 +43,12 @@ Skills for finding, validating, and scoping what to build.
 - **[grill-me](./skills/product/grill-me/SKILL.md)** — Relentless one-at-a-time interview that walks a plan or design down its decision tree, recommending an answer at each branch.
 - **[grill-with-docs](./skills/product/grill-with-docs/SKILL.md)** — Grill a plan against your BRD/PRD/TRD + glossary, sharpening terminology and updating those docs inline as decisions crystallise.
 
+### Design
+
+Skills for visual design work.
+
+- **[claude-design](./skills/claude-design/SKILL.md)** — Build multiple HTML/CSS artboards on a zoomable, pannable canvas (Figma-like, in one file), then iterate through chat instead of PPTX. Canvas ships in [`assets/canvas.html`](./skills/claude-design/assets/canvas.html) with sandboxed iframe previews, per-frame HTML editing, browser-local persistence, and HTML export. Triggers on `/claude-design`, "artboards", "multiple HTML designs side by side", "design canvas".
+
 ### Writing
 
 Skills for writing.

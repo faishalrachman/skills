@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Design canvas</title><style>
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:#111217;color:#eee;font:14px ui-sans-serif,system-ui,sans-serif;overflow:hidden}header{height:56px;display:flex;align-items:center;gap:14px;padding:0 20px;border-bottom:1px solid #292b32;background:#18191f}header strong{font-size:16px;letter-spacing:-.02em}#count{color:#92939e}.tools{margin-left:auto;display:flex;align-items:center;gap:8px}button{font:inherit;color:inherit;background:#26272f;border:1px solid #3a3c45;border-radius:7px;padding:5px 11px;cursor:pointer}button:hover{background:#30323b}#zoomlabel{color:#92939e;min-width:38px;text-align:center}#canvas{position:relative;height:calc(100vh - 56px);overflow:hidden;cursor:grab}#canvas.dragging{cursor:grabbing}#world{position:absolute;top:0;left:0;transform-origin:0 0}.frame{position:absolute;width:800px}.framebar{display:flex;justify-content:space-between;height:28px;color:#92939e;font-size:12px}.frame iframe{display:block;width:800px;height:450px;border:0;background:#fff;border-radius:3px;box-shadow:0 12px 40px #0007;pointer-events:none}#empty{display:none;position:absolute;inset:0;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#92939e;line-height:1.8;padding:24px}#empty p{margin:0}#empty code{color:#c8a8ff}
+</style></head><body><header><strong>Design canvas</strong><span id="count"></span><div class="tools"><button id="fit">Fit</button><button id="minus">−</button><span id="zoomlabel"></span><button id="plus">+</button></div></header><main id="canvas"><div id="world"></div><div id="empty"><p>No artboards yet.</p><p>Add one HTML file per artboard to <code>FILES</code> below.</p></div></main><script>
+// One entry per artboard. Paths are relative to this file.
+const FILES = [
+  // { name: 'Hero', src: 'artboards/01-hero.html' },
+];
+
+const W = 800, H = 450, GAP = 50;
+let scale = .55, tx = 80, ty = 120, drag = null;
+const $ = id => document.getElementById(id), canvas = $('canvas'), world = $('world');
+const esc = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function update() { world.style.transform = `translate(${tx}px,${ty}px) scale(${scale})`; $('zoomlabel').textContent = Math.round(scale * 100) + '%'; }
+function zoom(next, x = canvas.clientWidth / 2, y = canvas.clientHeight / 2) { next = Math.min(1.5, Math.max(.1, next)); tx = x - (x - tx) * next / scale; ty = y - (y - ty) * next / scale; scale = next; update(); }
+function fit() { if (!FILES.length) return update(); const w = FILES.length * (W + GAP) - GAP, h = H + 28; scale = Math.max(.1, Math.min(1, canvas.clientWidth / w, canvas.clientHeight / h) * .92); tx = (canvas.clientWidth - w * scale) / 2; ty = (canvas.clientHeight - h * scale) / 2; update(); }
+function render() {
+  world.innerHTML = '';
+  $('count').textContent = FILES.length ? FILES.length + ' artboards' : '';
+  $('empty').style.display = FILES.length ? 'none' : 'flex';
+  FILES.forEach((f, i) => {
+    const el = document.createElement('div');
+    el.className = 'frame';
+    el.style.left = i * (W + GAP) + 'px';
+    el.innerHTML = `<div class="framebar"><span>${String(i + 1).padStart(2, '0')} · ${esc(f.name || f.src)}</span><span>${W} × ${H}</span></div><iframe sandbox="" title="${esc(f.name || f.src)}"></iframe>`;
+    el.querySelector('iframe').src = f.src;
+    world.appendChild(el);
+  });
+}
+canvas.addEventListener('pointerdown', e => { if (e.button !== 0) return; drag = { x: e.clientX, y: e.clientY, tx, ty }; canvas.setPointerCapture(e.pointerId); canvas.classList.add('dragging'); });
+canvas.addEventListener('pointermove', e => { if (!drag) return; tx = drag.tx + e.clientX - drag.x; ty = drag.ty + e.clientY - drag.y; update(); });
+canvas.addEventListener('pointerup', () => { drag = null; canvas.classList.remove('dragging'); });
+canvas.addEventListener('wheel', e => { e.preventDefault(); const r = canvas.getBoundingClientRect(); zoom(scale * (e.deltaY > 0 ? .9 : 1.1), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+$('minus').onclick = () => zoom(scale / 1.2); $('plus').onclick = () => zoom(scale * 1.2); $('fit').onclick = fit;
+render(); fit();
+</script></body></html>

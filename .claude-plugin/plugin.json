@@ -14,6 +14,7 @@
     "./skills/product/grill-business",
     "./skills/product/grill-me",
     "./skills/product/grill-with-docs",
-    "./skills/nulis"
+    "./skills/nulis",
+    "./skills/claude-design"
   ]
 }
