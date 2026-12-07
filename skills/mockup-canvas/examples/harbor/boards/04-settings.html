@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Harbor — Settings</title>
+<style>
+  :root{
+    --bg:#0e1116; --panel:#161b23; --line:#242c38; --ink:#e8edf4; --dim:#8a95a5;
+    --ok:#35c48d; --warn:#e8b04b; --bad:#f0546a; --accent:#5b8cff;
+    --r:10px; --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:900px;overflow:hidden}
+  body{background:var(--bg);color:var(--ink);font:14px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+  .app{display:grid;grid-template-columns:224px 1fr;height:900px}
+  .rail{border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:22px}
+  .brand{display:flex;align-items:center;gap:9px;padding:0 6px;font-weight:650;letter-spacing:-.01em}
+  .brand i{width:22px;height:22px;border-radius:6px;background:linear-gradient(140deg,var(--accent),#9b6bff);display:block}
+  .nav{display:flex;flex-direction:column;gap:2px}
+  .nav a{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:8px;color:var(--dim);text-decoration:none;font-size:13.5px}
+  .nav a.on{background:#1c2430;color:var(--ink);font-weight:550}
+  .nav .dot{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.5}
+  .rail .foot{margin-top:auto;border-top:1px solid var(--line);padding-top:14px;color:var(--dim);font-size:12.5px;display:flex;align-items:center;gap:8px}
+  .avatar{width:24px;height:24px;border-radius:50%;background:#2b3442;display:grid;place-items:center;font-size:11px;color:#cdd6e2}
+
+  main{padding:26px 30px;display:flex;flex-direction:column;gap:20px;overflow:hidden}
+  h1{margin:0;font-size:22px;font-weight:620;letter-spacing:-.02em}
+  .sub{color:var(--dim);font-size:13px;margin-top:3px}
+  .tabs{display:flex;gap:2px;border-bottom:1px solid var(--line)}
+  .tabs a{padding:9px 14px;color:var(--dim);text-decoration:none;font-size:13px;border-bottom:2px solid transparent;margin-bottom:-1px}
+  .tabs a.on{color:var(--ink);border-bottom-color:var(--accent);font-weight:550}
+
+  .section{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+  .section .hd{padding:14px 18px;border-bottom:1px solid var(--line)}
+  .section .hd b{font-size:13.5px;font-weight:600}
+  .section .hd p{margin:2px 0 0;color:var(--dim);font-size:12.5px}
+  .section .hd .toggle{margin-left:auto}
+  .section .hd{display:flex;align-items:center}
+
+  .row{display:flex;align-items:center;gap:16px;padding:13px 18px;border-bottom:1px solid #1b222c;font-size:13px}
+  .row:last-child{border:0}
+  .row .label{flex:1}
+  .row .label b{display:block;font-weight:500}
+  .row .label span{color:var(--dim);font-size:12px}
+  .sel{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#1a212b;border-radius:8px;padding:5px 10px;font-size:12.5px;min-width:150px;justify-content:space-between}
+  .sel code{font-family:var(--mono);color:#c9d4e3;font-size:12px}
+  .sel i{color:var(--dim);font-style:normal}
+
+  .toggle{width:36px;height:20px;border-radius:99px;background:#2c3644;position:relative;flex:0 0 auto}
+  .toggle:after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#8a95a5;transition:0s}
+  .toggle.on{background:rgba(91,140,255,.35)}
+  .toggle.on:after{left:18px;background:var(--accent)}
+
+  .grid{display:grid;grid-template-columns:1fr 340px;gap:16px;flex:1;min-height:0}
+  .stack{display:flex;flex-direction:column;gap:16px;min-height:0;overflow:hidden}
+
+  .env{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #1b222c;font-size:13px}
+  .env:last-child{border:0}
+  .env .sq{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-size:10px;font-weight:700;letter-spacing:.02em}
+  .env .sq.p{background:rgba(240,84,106,.14);color:#f08a99}
+  .env .sq.s{background:rgba(232,176,75,.14);color:#e3c58f}
+  .env .sq.d{background:rgba(91,140,255,.14);color:#9db5ff}
+  .env b{font-weight:550;font-family:var(--mono);font-size:12.5px}
+  .env p{margin:0;color:var(--dim);font-size:12px}
+  .env .right{margin-left:auto;text-align:right;color:var(--dim);font-size:12px;line-height:1.4}
+  .env .right b{color:var(--ok);font-size:11.5px}
+
+  .foot{padding:13px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end}
+  .btn{font:inherit;font-size:13px;padding:7px 13px;border-radius:8px;border:1px solid var(--line);background:#1a212b;color:var(--ink);cursor:pointer}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:550}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail">
+    <div class="brand"><i></i>Harbor</div>
+    <nav class="nav">
+      <a href="01-overview.html"><span class="dot"></span>Overview</a>
+      <a href="02-deploy.html"><span class="dot"></span>Deploys</a>
+      <a href="03-incident.html"><span class="dot"></span>Incidents</a>
+      <a class="on" href="04-settings.html"><span class="dot"></span>Settings</a>
+    </nav>
+    <div class="foot"><span class="avatar">AR</span><span>prod · eu-west-1</span></div>
+  </aside>
+
+  <main>
+    <div>
+      <h1>Settings</h1>
+      <div class="sub">Workspace <b style="color:var(--ink);font-weight:500">acme-core</b> · changes deploy at the next release</div>
+    </div>
+
+    <nav class="tabs">
+      <a class="on" href="04-settings.html">Environments</a>
+      <a href="04-settings.html">Deploy policy</a>
+      <a href="04-settings.html">Notifications</a>
+      <a href="04-settings.html">Access</a>
+    </nav>
+
+    <div class="grid">
+      <div class="stack">
+        <section class="section">
+          <div class="hd">
+            <div><b>Canary policy</b><p>Applies to every release unless a service overrides it.</p></div>
+            <span class="toggle on" style="margin-left:auto"></span>
+          </div>
+          <div class="row"><div class="label"><b>Stages</b><span>traffic steps, held until gates pass</span></div><div class="sel"><code>5% → 50% → 100%</code><i>▾</i></div></div>
+          <div class="row"><div class="label"><b>Hold per stage</b><span>minimum observation window</span></div><div class="sel"><code>5 minutes</code><i>▾</i></div></div>
+          <div class="row"><div class="label"><b>Rollback automatically</b><span>when error budget is exhausted</span></div><span class="toggle on"></span></div>
+          <div class="row"><div class="label"><b>Require approval for prod</b><span>a second engineer confirms</span></div><span class="toggle on"></span></div>
+        </section>
+
+        <section class="section" style="flex:1">
+          <div class="hd"><div><b>Environments</b><p>Connections and guardrails per environment.</p></div></div>
+          <div class="env"><span class="sq p">PRD</span><div><b>production</b><p>eu-west-1 · 6 services · protected</p></div><div class="right">last deploy 2m ago<br><b>healthy</b></div></div>
+          <div class="env"><span class="sq s">STG</span><div><b>staging</b><p>eu-west-1 · 6 services · mirrored</p></div><div class="right">last deploy 1h ago<br><b>healthy</b></div></div>
+          <div class="env"><span class="sq d">DEV</span><div><b>development</b><p>local · ephemeral · no approval</p></div><div class="right">last deploy 14m ago<br><b>healthy</b></div></div>
+        </section>
+      </div>
+
+      <aside>
+        <section class="section">
+          <div class="hd"><div><b>Deploy budget</b><p>Hard limits per environment, per day.</p></div></div>
+          <div class="row"><div class="label"><b>Max deploys / day</b></div><div class="sel" style="min-width:90px"><code>40</code><i>▾</i></div></div>
+          <div class="row"><div class="label"><b>Max rollbacks / day</b></div><div class="sel" style="min-width:90px"><code>4</code><i>▾</i></div></div>
+          <div class="row"><div class="label"><b>Freeze window</b><span>Fri 18:00 → Mon 08:00</span></div><span class="toggle on"></span></div>
+          <div class="foot"><button class="btn">Discard</button><button class="btn primary">Save changes</button></div>
+        </section>
+
+        <section class="section" style="margin-top:16px">
+          <div class="hd"><div><b>Danger zone</b><p>These actions are immediate.</p></div></div>
+          <div class="row"><div class="label"><b>Delete production</b><span>removes history and config</span></div><button class="btn" style="border-color:rgba(240,84,106,.4);color:#f08a99;background:rgba(240,84,106,.08)">Delete</button></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+</div>
+</body>
+</html>

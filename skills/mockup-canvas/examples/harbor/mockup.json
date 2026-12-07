@@ -1,0 +1,19 @@
+{
+  "title": "Harbor — deploy console",
+  "width": 1440,
+  "height": 900,
+  "cols": 2,
+  "gap": 90,
+  "launch": "01-overview.html",
+  "out": "mockup.html",
+  "boards": [
+    { "file": "boards/01-overview.html", "title": "Overview — all services healthy" },
+    { "file": "boards/02-deploy.html", "title": "Deploy — release in progress" },
+    { "file": "boards/03-incident.html", "title": "Incident — rollback offered" },
+    { "file": "boards/04-settings.html", "title": "Settings — environments" }
+  ],
+  "notes": [
+    { "text": "Harbor", "x": 0, "y": -230, "w": 520 },
+    { "text": "One flow: detect, deploy, recover", "x": 0, "y": -160, "w": 700 }
+  ]
+}

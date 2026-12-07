@@ -49,6 +49,8 @@ Skills for visual design work.
 
 - **[claude-design](./skills/claude-design/SKILL.md)** — Build multiple HTML/CSS artboards on a zoomable, pannable canvas (Figma-like, in one file), then iterate through chat instead of PPTX. Canvas ships in [`assets/canvas.html`](./skills/claude-design/assets/canvas.html) with sandboxed iframe previews, per-frame HTML editing, browser-local persistence, and HTML export. Triggers on `/claude-design`, "artboards", "multiple HTML designs side by side", "design canvas".
 
+- **[mockup-canvas](./skills/mockup-canvas/SKILL.md)** — Turn an app idea into a single offline `mockup.html`: every screen a real 1440×900 HTML page on a pannable, zoomable canvas with labels and notes, plus a "Play prototype" mode that follows links between screens. `scripts/build.js` inlines the boards, `scripts/shot.js` screenshots them headless. Triggers on "mockup", "screen designs", "prototype like this html", "design canvas".
+
 ### Writing
 
 Skills for writing.

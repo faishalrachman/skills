@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#e9e9e6;font:13px/1.4 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#1f2328}
+#vp{position:absolute;inset:0;overflow:hidden;cursor:grab;touch-action:none}
+#vp.drag{cursor:grabbing}
+#world{position:absolute;left:0;top:0;transform-origin:0 0}
+.board{position:absolute;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.22);cursor:pointer}
+.board.hl{outline:3px solid #1f2328;outline-offset:2px}
+.board iframe{width:100%;height:100%;border:0;display:block;background:#fff;pointer-events:none}
+.lbl{position:absolute;white-space:nowrap;font-size:12px;color:#5a6169;transform:translateY(-100%);padding-bottom:6px;left:0}
+.note{position:absolute;color:#1f2328;font-weight:650;font-size:26px;letter-spacing:-.015em;line-height:1.2}
+#bar{position:fixed;left:12px;top:12px;display:flex;gap:6px;align-items:center;z-index:5;background:#fff;border-radius:9px;padding:6px 8px;box-shadow:0 1px 5px rgba(0,0,0,.18);font:inherit}
+#bar button{font:inherit;border:1px solid #cfd4d9;background:#fff;border-radius:7px;padding:4px 10px;cursor:pointer}
+#bar button:hover{background:#f3f5f7}
+#bar button.p{background:#1f2328;color:#fff;border-color:#1f2328}
+#bar #zl{color:#5a6169;min-width:46px;text-align:center;font-variant-numeric:tabular-nums}
+#bar #cnt{color:#8b939b;margin-left:4px;font-size:12px}
+#hint{position:fixed;right:12px;top:14px;z-index:5;color:#6b737b;font-size:12px;background:rgba(255,255,255,.85);border-radius:7px;padding:4px 9px;pointer-events:none}
+#play{position:fixed;inset:0;z-index:10;background:#fff;display:none;flex-direction:column}
+#play .top{display:flex;gap:8px;align-items:center;padding:7px 10px;background:#1f2328;color:#fff;font-size:13px}
+#play .top button{font:inherit;border:1px solid #6b737b;background:transparent;color:#fff;border-radius:7px;padding:3px 10px;cursor:pointer}
+#play .top button:hover{border-color:#fff}
+#play .top #pname{opacity:.85}
+#play .top .kbd{margin-left:auto;opacity:.6}
+#play iframe{flex:1;border:0;width:100%;background:#fff}
+</style>
+</head>
+<body>
+<div id="vp"><div id="world"></div></div>
+<div id="bar">
+  <button id="zo" aria-label="Zoom out">&minus;</button><span id="zl">100%</span><button id="zi" aria-label="Zoom in">+</button>
+  <button id="fit">Fit</button><button id="one">100%</button>
+  <button id="pl" class="p">&#9654; Play prototype</button>
+  <span id="cnt"></span>
+</div>
+<div id="hint">Drag to pan &middot; &#8984;/Ctrl + wheel to zoom &middot; double-click a board to run it</div>
+<div id="play">
+  <div class="top"><button id="back">&larr; Back</button><button id="home">Restart</button><span id="pname"></span><span class="kbd">Esc to return to canvas</span></div>
+  <iframe id="pf" sandbox="allow-scripts"></iframe>
+</div>
+<script>
+var BOARDS = __BOARDS_JSON__;
+var M = __MOCKUP_JSON__;
+
+var vp = document.getElementById('vp');
+var world = document.getElementById('world');
+var zl = document.getElementById('zl');
+var cam = { x: 0, y: 0, z: 1 };
+var els = {};
+
+function apply() {
+  world.style.transform = 'translate(' + cam.x + 'px,' + cam.y + 'px) scale(' + cam.z + ')';
+  zl.textContent = Math.round(cam.z * 100) + '%';
+}
+function clampZ(z) { return Math.min(3, Math.max(0.05, z)); }
+function zoomAt(f, cx, cy) {
+  var nz = clampZ(cam.z * f); f = nz / cam.z;
+  cam.x = cx - (cx - cam.x) * f;
+  cam.y = cy - (cy - cam.y) * f;
+  cam.z = nz; apply();
+}
+function bounds() {
+  var a = 1e9, b = 1e9, c = -1e9, d = -1e9;
+  M.boards.forEach(function (q) {
+    a = Math.min(a, q.x); b = Math.min(b, q.y - 64);
+    c = Math.max(c, q.x + q.w); d = Math.max(d, q.y + q.h);
+  });
+  (M.notes || []).forEach(function (t) {
+    a = Math.min(a, t.x); b = Math.min(b, t.y - 40);
+    c = Math.max(c, t.x + (t.w || 320)); d = Math.max(d, t.y + 40);
+  });
+  return { a: a, b: b, c: c, d: d };
+}
+var TOP = 64; // toolbar clearance
+function fit() {
+  var q = bounds(), W = innerWidth, H = innerHeight - TOP;
+  var z = Math.min(W / (q.c - q.a + 140), H / (q.d - q.b + 100));
+  cam.z = clampZ(z);
+  cam.x = (W - (q.c - q.a) * cam.z) / 2 - q.a * cam.z;
+  cam.y = TOP + (H - (q.d - q.b) * cam.z) / 2 - q.b * cam.z;
+  apply();
+}
+function focusBoard(name) {
+  var q = null;
+  M.boards.forEach(function (b) { if (b.name === name) q = b; });
+  if (!q) return;
+  var W = innerWidth, H = innerHeight;
+  cam.z = clampZ(Math.min(1, W / (q.w + 120), H / (q.h + 140)));
+  cam.x = (W - q.w * cam.z) / 2 - q.x * cam.z;
+  cam.y = (H - q.h * cam.z) / 2 - q.y * cam.z + 10;
+  apply();
+  var e = els[name];
+  if (e) { e.classList.add('hl'); setTimeout(function () { e.classList.remove('hl'); }, 1100); }
+}
+
+M.boards.forEach(function (b) {
+  var d = document.createElement('div');
+  d.className = 'board';
+  d.style.cssText = 'left:' + b.x + 'px;top:' + b.y + 'px;width:' + b.w + 'px;height:' + b.h + 'px';
+  var l = document.createElement('div');
+  l.className = 'lbl';
+  l.textContent = b.title + '  \u00b7  ' + b.w + '\u00d7' + b.h;
+  d.appendChild(l);
+  var f = document.createElement('iframe');
+  f.name = b.name;
+  f.setAttribute('sandbox', 'allow-scripts');
+  f.srcdoc = BOARDS[b.name];
+  d.appendChild(f);
+  d.addEventListener('click', function () { focusBoard(b.name); });
+  d.addEventListener('dblclick', function () { openPlay(b.name); });
+  world.appendChild(d);
+  els[b.name] = d;
+});
+document.getElementById('cnt').textContent = M.boards.length + ' boards';
+
+(M.notes || []).forEach(function (t) {
+  var d = document.createElement('div');
+  d.className = 'note';
+  d.style.cssText = 'left:' + t.x + 'px;top:' + t.y + 'px;' + (t.w ? 'width:' + t.w + 'px' : 'white-space:nowrap');
+  d.textContent = t.text;
+  world.appendChild(d);
+});
+
+var drag = null;
+vp.addEventListener('mousedown', function (e) {
+  if (e.target.closest && e.target.closest('iframe')) return;
+  drag = { x: e.clientX - cam.x, y: e.clientY - cam.y };
+  vp.classList.add('drag');
+});
+addEventListener('mousemove', function (e) {
+  if (!drag) return;
+  cam.x = e.clientX - drag.x; cam.y = e.clientY - drag.y; apply();
+});
+addEventListener('mouseup', function () { drag = null; vp.classList.remove('drag'); });
+vp.addEventListener('wheel', function (e) {
+  e.preventDefault();
+  if (e.ctrlKey || e.metaKey) zoomAt(Math.exp(-e.deltaY * 0.01), e.clientX, e.clientY);
+  else { cam.x -= e.deltaX; cam.y -= e.deltaY; apply(); }
+}, { passive: false });
+
+document.getElementById('zi').onclick = function () { zoomAt(1.25, innerWidth / 2, innerHeight / 2); };
+document.getElementById('zo').onclick = function () { zoomAt(0.8, innerWidth / 2, innerHeight / 2); };
+document.getElementById('fit').onclick = fit;
+document.getElementById('one').onclick = function () { zoomAt(1 / cam.z, innerWidth / 2, innerHeight / 2); };
+
+var play = document.getElementById('play');
+var pf = document.getElementById('pf');
+var hist = [], cur = null;
+
+function go(name, push) {
+  if (!BOARDS[name]) return;
+  if (push && cur) hist.push(cur);
+  cur = name;
+  var t = name;
+  M.boards.forEach(function (b) { if (b.name === name) t = b.title; });
+  document.getElementById('pname').textContent = t;
+  pf.srcdoc = BOARDS[name];
+}
+function openPlay(name) {
+  play.style.display = 'flex';
+  hist = [];
+  go(name || M.launch, false);
+}
+function closePlay() {
+  play.style.display = 'none';
+  pf.srcdoc = '';
+  cur = null;
+}
+document.getElementById('pl').onclick = function () { openPlay(M.launch); };
+document.getElementById('back').onclick = function () { if (hist.length) go(hist.pop(), false); };
+document.getElementById('home').onclick = function () { openPlay(M.launch); };
+addEventListener('keydown', function (e) { if (e.key === 'Escape') closePlay(); });
+
+addEventListener('message', function (e) {
+  var d = e.data || {};
+  if (!d.mockupNav) return;
+  if (play.style.display === 'flex' && e.source === pf.contentWindow) go(d.mockupNav, true);
+  else focusBoard(d.mockupNav);
+});
+
+fit();
+</script>
+</body>
+</html>
