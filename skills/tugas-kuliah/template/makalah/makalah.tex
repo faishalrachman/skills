@@ -1,0 +1,52 @@
+% Makalah tugas kuliah. Kompilasi: latexmk -pdf makalah.tex
+% Aturan: .claude/skills/tugas-kuliah/SKILL.md dan references/checklist.md
+\documentclass[11pt,a4paper]{article}
+\usepackage[@BAHASA@]{tugas}
+
+\judul{@JUDUL@}
+\penulis{@NAMA@}
+\nim{@NIM@}
+\matkul{@MATKUL@}
+
+\begin{document}
+\blokjudul
+
+\begin{abstract}
+\noindent
+\isi{Masalah dalam satu kalimat dengan data atau angka spesifik. Tujuan. Metode atau desain. Untuk proposal: rencana, bukan temuan. Untuk laporan: temuan dengan angka, metrik, dan pembanding. Satu kalimat batas penerapan.}
+\end{abstract}
+
+\section{@H_PENDAHULUAN@}
+% Alur: (1) masalah praktisi yang bersumber, dengan nama dan peran narasumber
+% bila ada experience survey; (2) satu pertanyaan yang bisa diuji; (3) kenapa
+% cara yang ada belum menjawabnya, lewat mekanisme; (4) satu kalimat jembatan
+% ke celah. Kalimat pertama harus memuat masalah atau angka spesifik.
+\isi{Masalah spesifik dan sumbernya \citep{contoh2000}.}
+
+\isi{Pertanyaan yang bisa diuji.}
+
+\isi{Mengapa cara yang ada belum menjawabnya.}
+
+\isi{Celah yang diisi, dibatasi ke sumber yang benar-benar ditelaah.}
+
+\section{@H_PUSTAKA@}
+% Sintesis per pertanyaan, bukan paper satu per satu. Tabel ringkasan boleh,
+% tetapi sesudah sintesis. Setiap angka dicek ke naskah asli dan dicatat di TRACE.md.
+\isi{Sintesis literatur.}
+
+\section{@H_METODE@}
+% Cukup rinci untuk direplikasi: desain, data, instrumen, prosedur, analisis.
+\isi{Desain, data, prosedur, alat analisis.}
+
+\section{@H_HASIL@}
+% Proposal: ganti dengan Rencana Kerja dan Keterbatasan. Laporan: lapor hasil
+% tanpa menafsir, lalu bahas.
+\isi{Hasil atau rencana kerja.}
+
+\section{@H_KESIMPULAN@}
+% Jawaban atas pertanyaan, keterbatasan, saran spesifik. Bukan ringkasan bab.
+\isi{Jawaban, keterbatasan, langkah berikutnya.}
+
+\bibliographystyle{unsrtnat}
+\bibliography{pustaka}
+\end{document}

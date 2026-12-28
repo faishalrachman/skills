@@ -1,0 +1,62 @@
+% tugas.sty
+% Gaya makalah tugas kuliah: A4, 11pt, Times, spasi 1.5, margin kiri 4 cm.
+% Opsi: indonesian (default) atau english.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{tugas}[2026/12/18 Gaya makalah tugas kuliah]
+
+\newcommand{\@tugasbahasa}{indonesian}
+\DeclareOption{indonesian}{\renewcommand{\@tugasbahasa}{indonesian}}
+\DeclareOption{english}{\renewcommand{\@tugasbahasa}{english}}
+\ProcessOptions\relax
+
+\RequirePackage[T1]{fontenc}
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[\@tugasbahasa]{babel}
+\RequirePackage{mathptmx}
+\RequirePackage[scaled=0.92]{helvet}
+\renewcommand{\ttdefault}{txtt}
+\RequirePackage[a4paper,left=4cm,right=2.5cm,top=2.5cm,bottom=2.5cm]{geometry}
+\RequirePackage{amsmath,amssymb,graphicx,float,setspace,booktabs,array,longtable,enumitem,xcolor,tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc}
+\RequirePackage[square,numbers,comma,sort&compress]{natbib}
+\RequirePackage[font=small,labelfont=bf,labelsep=period]{caption}
+\RequirePackage[hidelinks]{hyperref}
+
+% Istilah Inggris di dokumen Indonesia: miring. Di dokumen Inggris: tegak.
+\def\@tugasenglish{english}
+\ifx\@tugasbahasa\@tugasenglish
+  \newcommand{\en}[1]{#1}
+\else
+  \newcommand{\en}[1]{\textit{#1}}
+\fi
+\DeclareRobustCommand{\kode}[1]{\texttt{\detokenize{#1}}}
+% Penanda isian. Semua \isi harus habis sebelum dikumpulkan.
+\newcommand{\isi}[1]{\textcolor{red}{[isi: #1]}}
+% Label tebal di awal paragraf, hanya untuk subbagian pendek.
+\newcommand{\lbl}[1]{\par\medskip\noindent\textbf{#1}\ }
+
+\onehalfspacing
+\setlength{\parindent}{1.25cm}
+\setlist{itemsep=2pt,topsep=4pt,parsep=0pt}
+\clubpenalty=10000 \widowpenalty=10000 \emergencystretch=2.5em
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\addto\captionsindonesian{%
+  \renewcommand{\figurename}{Gambar}%
+  \renewcommand{\tablename}{Tabel}%
+  \renewcommand{\refname}{Daftar Pustaka}%
+  \renewcommand{\abstractname}{Abstrak}}
+\addto\captionsenglish{\renewcommand{\refname}{References}}
+
+\newcommand{\judul}[1]{\gdef\@judul{#1}}
+\newcommand{\penulis}[1]{\gdef\@penulis{#1}}
+\newcommand{\nim}[1]{\gdef\@nim{#1}}
+\newcommand{\matkul}[1]{\gdef\@matkul{#1}}
+\newcommand{\blokjudul}{%
+  \begin{center}
+    {\sffamily\bfseries\Large\begin{singlespace}\@judul\end{singlespace}\par}
+    \vspace{0.6cm}
+    {\sffamily\@penulis\ \textcolor{gray}{\@nim}}\par
+    {\sffamily\small\textcolor{gray}{\@matkul}}\par
+  \end{center}\vspace{0.4cm}}
+\endinput

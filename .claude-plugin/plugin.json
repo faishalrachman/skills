@@ -17,6 +17,12 @@
     "./skills/nulis",
     "./skills/claude-design",
     "./skills/mockup-canvas",
-    "./skills/trd"
+    "./skills/trd",
+    "./skills/writing-style",
+    "./skills/humanizer-cs",
+    "./skills/essay-style",
+    "./skills/tugas-kuliah",
+    "./skills/metodologi-riset",
+    "./skills/thesis-law"
   ]
 }

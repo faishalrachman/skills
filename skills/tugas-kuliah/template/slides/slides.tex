@@ -1,0 +1,155 @@
+% Slide tugas atau sidang. Kompilasi: latexmk -pdf slides.tex
+% Aturan: satu ide per slide, judul berupa pernyataan, bukti berupa gambar,
+% tabel, atau angka. Setiap sitasi disertai teks asli lewat \asli{kutipan}{sumber, hlm. PDF n}.
+% Alur lima babak: Tokoh, Premis, Konflik, Rancangan, Yang belum selesai.
+\documentclass[aspectratio=169,11pt,t]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[@BAHASA@]{babel}
+\usepackage[scaled=0.95]{helvet}
+\renewcommand{\ttdefault}{txtt}
+\usepackage{booktabs,array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit}
+\usepackage[numbers,square,sort&compress]{natbib}
+
+\definecolor{tinta}{HTML}{111827}
+\definecolor{aksen}{HTML}{A61B1B}
+\definecolor{abu}{HTML}{6B7280}
+\definecolor{latar}{HTML}{F3F4F6}
+\definecolor{garis}{HTML}{D1D5DB}
+\definecolor{hijau}{HTML}{1E6B4F}
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{normal text}{fg=tinta}
+\setbeamercolor{structure}{fg=aksen}
+\setbeamertemplate{itemize items}{\color{aksen}\rule[0.25ex]{0.8ex}{0.8ex}}
+\setbeamertemplate{bibliography item}{\insertbiblabel}
+\setbeamersize{text margin left=10mm,text margin right=10mm}
+\setbeamertemplate{frametitle}{%
+  \vspace{5mm}\parbox[t][12.5mm][t]{\textwidth}{\raggedright\bfseries\large\color{tinta}\insertframetitle}}
+
+% Penanda babak di footer. Ubah label di sini.
+\newcount\babakno \babakno=0
+\newcommand{\babak}[1]{\global\babakno=#1}
+\newcommand{\tb}[2]{\ifnum\babakno=#1{\color{aksen}\bfseries #2}\else{\color{abu!60}#2}\fi}
+\setbeamertemplate{footline}{%
+  \hspace{10mm}{\tiny\tb{1}{@B1@}\quad\tb{2}{@B2@}\quad\tb{3}{@B3@}\quad\tb{4}{@B4@}\quad\tb{5}{@B5@}}%
+  \hfill{\tiny\color{abu}\insertframenumber}\hspace{10mm}\vspace{3mm}}
+
+% Slide tidak memiringkan istilah Inggris.
+\newcommand{\en}[1]{#1}
+\DeclareRobustCommand{\kode}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\isi}[1]{\textcolor{red}{[isi: #1]}}
+% Teks asli sumber, selalu di dasar slide.
+\newcommand{\asli}[2]{%
+  \par\noindent{\color{aksen}\rule[-1.2ex]{1.5pt}{4.6ex}}\hspace{2.5mm}%
+  \parbox[b]{\dimexpr\linewidth-6mm}{\raggedright\scriptsize\color{abu}``#1''\\[-0.2ex]{\tiny #2}}\par}
+% Angka besar dengan keterangan.
+\newcommand{\angka}[3][aksen]{%
+  \parbox[t]{\linewidth}{\centering{\fontsize{30}{32}\selectfont\bfseries\color{#1}#2}\\[1.5mm]{\small\color{tinta}#3}}}
+\newcommand{\kecil}[1]{{\scriptsize\color{abu}#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\tikzset{
+  kotak/.style={draw=garis, line width=0.6pt, rounded corners=2pt, align=center, inner sep=5pt, fill=latar},
+  polos/.style={draw=garis, line width=0.6pt, rounded corners=2pt, align=center, inner sep=5pt},
+  panah/.style={-{Stealth[length=2.2mm]}, line width=0.7pt, draw=abu},
+  lab/.style={font=\tiny, text=abu, fill=white, inner sep=1.5pt}}
+
+\hyphenpenalty=10000 \exhyphenpenalty=10000
+\begin{document}
+
+\babak{0}
+\begin{frame}[plain,c]
+  {\color{aksen}\small\bfseries @JENIS@}\par\medskip
+  {\LARGE\bfseries @JUDUL@\par}
+  \bigskip
+  @NAMA@ \,\textcolor{abu}{@NIM@}\par\smallskip
+  {\small\color{abu}@MATKUL@}
+\end{frame}
+
+% BABAK 1: TOKOH. Siapa yang punya masalah, dengan nama, peran, dan sumber.
+\babak{1}
+\begin{frame}{\isi{Nama dan peran narasumber sebagai pernyataan}}
+  \isi{Siapa dia, bagaimana data tentangnya didapat, apa yang dibahas.}
+  \vfill
+  \kecil{\isi{Batas: jumlah narasumber, tanggal, apa yang tidak diukur.}}
+  \medskip
+  \asli{\isi{kutipan asli dari sumber metode}}{\isi{Penulis (tahun), judul, hlm. PDF n}}
+\end{frame}
+
+\begin{frame}{\isi{Keluhan pertama sebagai pernyataan}}
+  \centering
+  \isi{Diagram skema (tikz). Tandai sebagai skema bila bukan data.}
+\end{frame}
+
+\begin{frame}{\isi{Pertanyaan tunggal yang menyatukan keluhan}}
+  \vspace{12mm}
+  \centering
+  {\fontsize{24}{30}\selectfont\bfseries\color{aksen}\isi{Satu pertanyaan}\par}
+\end{frame}
+
+% BABAK 2: PREMIS. Apa yang sudah tersedia untuk menjawabnya.
+\babak{2}
+\begin{frame}{\isi{Premis: apa yang sudah ada dan bisa dipakai}}
+  \isi{Data atau sumber yang tersedia, dengan angka.}
+  \vfill
+  \asli{\isi{kutipan asli}}{\isi{sumber, hlm. PDF n}}
+\end{frame}
+
+% BABAK 3: KONFLIK. Kenapa cara yang ada gagal. Satu bukti per slide.
+\babak{3}
+\begin{frame}{\isi{Konflik: kenapa cara yang ada belum cukup}}
+  \begin{columns}[c]
+    \begin{column}{0.3\textwidth}\angka[abu]{\isi{x}}{\isi{apa yang diukur}}\end{column}
+    \begin{column}{0.1\textwidth}\centering\tikz\draw[panah, line width=1.2pt] (0,0) -- (1.1,0);\end{column}
+    \begin{column}{0.3\textwidth}\angka{\isi{y}}{\isi{pada data apa}}\end{column}
+  \end{columns}
+  \vfill
+  \asli{\isi{kutipan asli}}{\isi{sumber, hlm. PDF n}}
+\end{frame}
+
+\begin{frame}{\isi{Celah yang dibatasi ke sumber yang ditelaah}}
+  \isi{Celah, dengan jumlah penelitian yang ditelaah.}
+\end{frame}
+
+% BABAK 4: RANCANGAN. Pertanyaan, hipotesis, desain, ukuran, uji.
+\babak{4}
+\begin{frame}{\isi{Tiap pertanyaan dijawab satu hipotesis yang dapat ditolak data}}
+  \small
+  \begin{tabular}{L{0.6cm} L{5.4cm} L{0.6cm} L{6.2cm}}
+    \toprule
+    & @T_RQ@ & & @T_H@\\
+    \midrule
+    RQ1 & \isi{pertanyaan} & H1 & \isi{hipotesis dengan pembanding}\\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+\begin{frame}{\isi{Desain: bagan alur dengan pemisah variabel}}
+  \centering
+  \isi{Diagram desain (tikz).}
+\end{frame}
+
+\begin{frame}{\isi{Uji dan kriteria gagal ditetapkan sebelum eksperimen}}
+  \isi{Metrik, uji, alpha, koreksi, kriteria tolak.}
+\end{frame}
+
+% BABAK 5: YANG BELUM SELESAI. Keterbatasan dan satu langkah konkret.
+\babak{5}
+\begin{frame}{\isi{Yang diukur dan yang belum diukur}}
+  \isi{Keterbatasan, masing-masing satu kalimat.}
+\end{frame}
+
+\begin{frame}{\isi{Langkah pertama yang bisa dikerjakan besok}}
+  \isi{Urutan kerja dan satu langkah konkret.}
+\end{frame}
+
+\babak{0}
+\begin{frame}[allowframebreaks]{@T_PUSTAKA@}
+  \scriptsize
+  \bibliographystyle{unsrtnat}
+  \bibliography{../makalah/pustaka}
+\end{frame}
+
+\end{document}

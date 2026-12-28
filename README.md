@@ -57,6 +57,17 @@ Skills for visual design work.
 Skills for writing.
 
 - **[nulis](./skills/nulis/SKILL.md)** — Academic technical writing in the author's own Indonesian/English voice, calibrated from their thesis corpus plus the strongest traits of the papers they cite. Style only: topic and outline come from you. Triggers on `/nulis`, "tulis skripsi", "revisi TA", "abstrak", "write paper".
+- **[writing-style](./skills/writing-style/SKILL.md)** — Faishal's Indonesian style for theses, paper reviews, and technical prose, plus an AI-slop detection mode.
+- **[humanizer-cs](./skills/humanizer-cs/SKILL.md)** — Humanizer for computer science writing in natural Indonesian-English. CS terms stay in English. Four personas: researcher, student, speaker, website. `scripts/cek.py` flags common violations.
+- **[essay-style](./skills/essay-style/SKILL.md)** — Explanatory essays, video scripts, posts, and talks in the style of Ferry Irwandi's Docuvlog: one "kok bisa?" question, cause-and-effect chains, concrete numbers. Triggers on `/essay-style`.
+
+### Study
+
+Skills for a master's degree. `metodologi-riset` and `thesis-law` point to files in the private `kuliah-s2` repo, so they are only fully useful there.
+
+- **[tugas-kuliah](./skills/tugas-kuliah/SKILL.md)** — LaTeX templates and workflow for course papers and slides (Indonesian or English), with source tracing and a runnable checklist. Install `humanizer-cs` alongside it: the checker calls its script.
+- **[metodologi-riset](./skills/metodologi-riset/SKILL.md)** — Map of the Research Methodology course material.
+- **[thesis-law](./skills/thesis-law/SKILL.md)** — Working context for the LAW thesis (ontology-guided graph retrieval of Indonesian legal provisions): locked decisions, scope, and update rules.
 
 ## Add a skill
 
