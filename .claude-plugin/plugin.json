@@ -6,23 +6,23 @@
     "url": "https://github.com/faishalrachman"
   },
   "skills": [
-    "./skills/yagni",
-    "./skills/data-analytics",
+    "./skills/engineering/yagni",
+    "./skills/engineering/data-analytics",
+    "./skills/engineering/trd",
     "./skills/product/find-problem",
     "./skills/product/product-research",
     "./skills/product/mvp",
     "./skills/product/grill-business",
     "./skills/product/grill-me",
     "./skills/product/grill-with-docs",
-    "./skills/nulis",
-    "./skills/claude-design",
-    "./skills/mockup-canvas",
-    "./skills/trd",
-    "./skills/writing-style",
-    "./skills/humanizer-cs",
-    "./skills/essay-style",
-    "./skills/tugas-kuliah",
-    "./skills/metodologi-riset",
-    "./skills/thesis-law"
+    "./skills/design/claude-design",
+    "./skills/design/mockup-canvas",
+    "./skills/writing/nulis",
+    "./skills/writing/writing-style",
+    "./skills/writing/humanizer-cs",
+    "./skills/writing/essay-style",
+    "./skills/study/tugas-kuliah",
+    "./skills/study/metodologi-riset",
+    "./skills/study/thesis-law"
   ]
 }

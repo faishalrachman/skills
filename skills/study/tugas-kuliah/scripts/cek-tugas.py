@@ -7,8 +7,11 @@ Yang diperiksa mesin hanya sebagian ceklis; sisanya dibaca manusia (references/c
 """
 import re, sys, subprocess, pathlib
 
+# Terpasang rata (.claude/skills/<skill>) atau berkelompok (skills/<grup>/<skill>).
 SKILLS = pathlib.Path(__file__).resolve().parents[2]
 CEK = SKILLS / "humanizer-cs/scripts/cek.py"
+if not CEK.exists():
+    CEK = SKILLS.parent / "writing/humanizer-cs/scripts/cek.py"
 
 SLOP = r"\b(leverage|robust|novel|crucial|pivotal|delve|comprehensive|seamless|landscape|moreover|furthermore|paradigm|cutting-edge|krusial|holistik|komprehensif|inovatif|solusi|lanskap|memanfaatkan|pemanfaatan|mutakhir|canggih|sangat)\b"
 PADANAN = r"\b(\w*unduh\w*|\w*unggah\w*|tautan|peramban|galat|tembolok|peladen|basis data|pangkalan data|himpunan data|kumpulan data|jaringan saraf tiruan|pembelajaran mesin|kecerdasan buatan)\b"
