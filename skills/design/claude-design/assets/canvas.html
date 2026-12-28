@@ -54,14 +54,14 @@ button::after { content: ""; position: absolute; inset: -4px 0; }
 button:hover { background: var(--color-paper-3); }
 button:active { background: var(--color-rule); }
 button[aria-pressed="true"] { background: var(--color-accent); color: var(--color-accent-ink); }
-#notes[aria-pressed="true"] { background: var(--color-paper-3); color: var(--color-ink); }
+#notes[aria-pressed="true"], #window[aria-pressed="true"] { background: var(--color-paper-3); color: var(--color-ink); }
 button:disabled { color: var(--color-muted); background: transparent; cursor: default; opacity: 0.6; }
 :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 #view:focus-visible { outline-offset: -2px; }
 #zoom { min-width: 48px; text-align: center; color: var(--color-muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
 
 /* Boards: one set of iframes, laid out three ways */
-#view { position: relative; min-height: 0; }
+#view { grid-row: 2; position: relative; min-height: 0; }
 .stage { position: relative; width: calc(var(--w) * var(--s)); height: calc(var(--h) * var(--s)); overflow: clip; background: var(--color-blank); border-radius: var(--radius-board); box-shadow: var(--shadow-board); }
 .stage iframe { display: block; width: var(--w); height: var(--h); border: 0; transform: scale(var(--s)); transform-origin: 0 0; pointer-events: none; }
 .board h2 { margin: 0; font-weight: 600; }
@@ -87,6 +87,25 @@ button:disabled { color: var(--color-muted); background: transparent; cursor: de
 [data-mode="present"][data-notes="on"] .notes { display: block; }
 .full .bar, .full .steps { display: none; }
 
+/* Presenter: the slide window is open, so this screen is the crib sheet */
+.linked[data-mode="present"] #world { display: grid; grid-template: "now notes" minmax(0, 1fr) "name notes" auto "next notes" 30% / minmax(0, 1fr) minmax(0, 1fr); }
+.linked[data-mode="present"][data-notes="off"] #world { grid-template-columns: minmax(0, 1fr) 0; }
+.linked[data-mode="present"] .board.current, .linked[data-mode="present"] .board.upnext { display: contents; }
+.linked .board.current .slot { grid-area: now; }
+.linked .board.current .notes { grid-area: notes; font-size: var(--text-xl); }
+.linked .board.upnext .slot { grid-area: next; justify-items: start; padding-left: var(--space-lg); }
+.linked[data-mode="present"] .board.upnext h2 { display: block; grid-area: name; padding: 0 var(--space-lg); color: var(--color-muted); font-size: var(--text-sm); font-weight: 500; }
+.linked .board.upnext h2::before { content: "Next: "; }
+.linked[data-mode="present"] .board.upnext .notes { display: none; }
+
+/* Slide window: the slide and nothing else */
+.audience .bar, .audience .steps { display: none; }
+.audience .stage, .full .stage { border-radius: 0; box-shadow: none; }
+#expand { position: fixed; right: var(--space-md); bottom: var(--space-md); background: var(--color-paper-3); opacity: 0; transition: opacity var(--dur-micro) var(--ease-out); }
+.awake #expand, #expand:focus-visible { opacity: 1; }
+.full #expand { display: none; }
+.audience:not(.awake) #view .slot { cursor: none; }
+
 [data-mode="read"] #view { overflow-y: auto; }
 [data-mode="read"] #world { max-width: calc(min(var(--w), 960px) + 2 * var(--space-lg)); margin: 0 auto; padding: var(--space-2xl) var(--space-lg) var(--space-3xl); }
 [data-mode="read"] .board + .board { margin-top: var(--space-3xl); }
@@ -99,7 +118,9 @@ button:disabled { color: var(--color-muted); background: transparent; cursor: de
 .steps { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--space-md); padding: var(--space-xs) var(--space-md); background: var(--color-paper-2); border-top: 1px solid var(--color-rule); }
 .steps p { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-sm); }
 #where { color: var(--color-muted); font-variant-numeric: tabular-nums; }
-.steps .group { justify-self: end; }
+.steps .group { gap: var(--space-md); }
+.steps .end { justify-self: end; gap: var(--space-2xs); }
+#clock { font-variant-numeric: tabular-nums; }
 
 #empty { position: absolute; inset: 0; display: grid; align-content: center; justify-items: start; gap: var(--space-xs); width: min(100%, 520px); margin: 0 auto; padding: var(--space-lg); }
 #empty h2, #empty p { margin: 0; }
@@ -111,12 +132,16 @@ code { font-family: var(--font-code); font-size: 0.92em; }
   .views { grid-row: 2; grid-column: 1 / -1; }
   .views button { flex: 1; }
   [data-mode="present"][data-notes="on"] .board.current { grid-template: minmax(0, 1fr) minmax(0, 38%) / minmax(0, 1fr); }
+  .linked[data-mode="present"] #world, .linked[data-mode="present"][data-notes="off"] #world { grid-template: "now" 32% "notes" minmax(0, 1fr) / minmax(0, 1fr); }
+  .linked[data-mode="present"] .board.upnext { display: none; }
   [data-mode="present"] .notes { border-left: 0; border-top: 1px solid var(--color-rule); padding: var(--space-md); font-size: var(--text-md); }
   [data-mode="read"] #world { padding: var(--space-xl) var(--space-md) var(--space-2xl); }
   [data-mode="read"] .board + .board { margin-top: var(--space-2xl); }
 }
+/* A phone has no second window to share. */
+@media (max-width: 40rem) { #window { display: none; } }
 @media (max-width: 30rem) { .name span { display: none; } }
-@media (prefers-reduced-motion: reduce) { button { transition: none; } }
+@media (prefers-reduced-motion: reduce) { button, #expand { transition: none; } }
 </style>
 </head>
 <body>
@@ -133,6 +158,7 @@ code { font-family: var(--font-code); font-size: 0.92em; }
     <button data-in="mockup" id="plus" aria-label="Zoom in">+</button>
     <button data-in="mockup" id="fit" title="Fit all (0)">Fit</button>
     <button data-in="present read" id="notes" aria-keyshortcuts="T" title="Transcript (T)">Transcript</button>
+    <button data-in="present" id="window" aria-keyshortcuts="S" title="Open the slides in their own window to share (S)">Slide window</button>
     <button data-in="present" id="full" aria-keyshortcuts="F" title="Full screen (F)">Full screen</button>
   </div>
 </header>
@@ -145,12 +171,13 @@ code { font-family: var(--font-code); font-size: 0.92em; }
 </main>
 <footer class="steps" data-in="present">
   <p id="label"></p>
-  <p id="where" role="status"></p>
-  <div class="group">
+  <div class="group"><p id="where" role="status"></p><p id="clock" aria-label="Time since the slide window opened" hidden></p></div>
+  <div class="group end">
     <button id="prev">Previous</button>
     <button id="next">Next</button>
   </div>
 </footer>
+<button id="expand" hidden>Full screen</button>
 <script>
 // One entry per artboard, in presentation order. Paths are relative to this file.
 // `notes` is the transcript: what is said over this artboard. A blank line starts a new paragraph.
@@ -167,6 +194,9 @@ const $ = id => document.getElementById(id), root = document.documentElement, vi
 const hasNotes = FILES.some(f => (f.notes || '').trim());
 let mode = MODES.includes(MODE) ? MODE : 'mockup', cur = 0, notesOn = hasNotes;
 let scale = 1, tx = 0, ty = 0, drag = null, fitted = true;
+// The slide window is this same file opened at #audience. The two talk by postMessage, which also works from disk.
+const audience = location.hash.startsWith('#audience');
+let slides = null, opened = 0;
 
 const boards = FILES.map((f, i) => {
   const name = f.name || f.src, el = document.createElement('section');
@@ -209,38 +239,73 @@ function fit() {
 function layout() {
   let s = 1;
   if (boards.length && mode !== 'mockup') {
-    const slot = boards[cur].querySelector('.slot'), pad = document.fullscreenElement ? 0 : PAD;
-    s = mode === 'present'
-      ? Math.min((slot.clientWidth - pad) / W, (slot.clientHeight - pad) / H)
-      : Math.min(1, slot.clientWidth / W, (view.clientHeight - PAD) / H);
+    const slot = boards[cur].querySelector('.slot'), pad = audience || document.fullscreenElement ? 0 : PAD;
+    const inside = (el, pad) => Math.max(MIN, Math.min((el.clientWidth - pad) / W, (el.clientHeight - pad) / H));
+    s = mode === 'present' ? inside(slot, pad) : Math.min(1, slot.clientWidth / W, (view.clientHeight - PAD) / H);
+    const after = slides && mode === 'present' && boards[cur + 1];
+    if (after) after.style.setProperty('--s', inside(after.querySelector('.slot'), 32));
   }
   root.style.setProperty('--s', Math.max(MIN, s));
+  boards.forEach((b, i) => { if (!slides || mode !== 'present' || i !== cur + 1) b.style.removeProperty('--s'); });
   if (mode === 'mockup' && fitted) fit(); else place();
 }
 function status() {
-  history.replaceState(null, '', '#' + mode + (mode === 'mockup' || !boards.length ? '' : '-' + (cur + 1)));
+  history.replaceState(null, '', '#' + (audience ? 'audience' : mode) + (mode === 'mockup' || !boards.length ? '' : '-' + (cur + 1)));
   if (!boards.length) return;
   $('label').textContent = FILES[cur].name || FILES[cur].src;
   $('where').textContent = `${cur + 1} of ${boards.length}`;
   $('prev').disabled = cur === 0; $('next').disabled = cur === boards.length - 1;
 }
 function show(next, index = cur) {
-  mode = next; cur = Math.max(0, Math.min(boards.length - 1, index));
+  mode = audience ? 'present' : next; cur = Math.max(0, Math.min(boards.length - 1, index));
   // Only Read scrolls, so only Read needs a focusable view.
   if (mode === 'read') view.tabIndex = 0; else view.removeAttribute('tabindex');
-  root.dataset.mode = mode; root.dataset.notes = notesOn ? 'on' : 'off';
+  root.dataset.mode = mode; root.dataset.notes = notesOn && !audience ? 'on' : 'off';
   if (mode !== 'present' && document.fullscreenElement) document.exitFullscreen();
   document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === mode));
   document.querySelectorAll('[data-in]').forEach(e => { e.hidden = !boards.length || !e.dataset.in.split(' ').includes(mode); });
   $('notes').hidden ||= !hasNotes; $('full').hidden ||= !document.fullscreenEnabled;
   $('notes').setAttribute('aria-pressed', notesOn);
-  boards.forEach((b, i) => b.classList.toggle('current', i === cur));
+  boards.forEach((b, i) => { b.classList.toggle('current', i === cur); b.classList.toggle('upnext', !!slides && i === cur + 1); });
+  if (slides && mode === 'present') slides.postMessage({ deck: 'show', index: cur }, '*');
   layout(); view.scrollTop = 0;
   if (boards.length && mode === 'read' && cur) boards[cur].scrollIntoView();
   if (boards.length) boards[cur].querySelector('.notes').scrollTop = 0;
   status();
 }
-const step = d => { if (boards[cur + d]) show('present', cur + d); };
+// In the slide window every move goes through the presenter, so the two never drift apart.
+const step = d => {
+  if (!boards[cur + d]) return;
+  if (audience && opener && !opener.closed) opener.postMessage({ deck: 'step', by: d }, '*');
+  else show('present', cur + d);
+};
+function link(win) {
+  slides = win; root.classList.toggle('linked', !!win);
+  $('window').textContent = win ? 'Close slide window' : 'Slide window';
+  $('window').setAttribute('aria-pressed', !!win); $('clock').hidden = !win;
+  if (win) { opened = Date.now(); if (hasNotes) notesOn = true; }
+  tick(); show(mode);
+}
+function tick() {
+  if (!slides) return;
+  if (slides.closed) return link(null);
+  const s = Math.floor((Date.now() - opened) / 1000), two = n => String(n).padStart(2, '0');
+  $('clock').textContent = (s >= 3600 ? Math.floor(s / 3600) + ':' : '') + two(Math.floor(s / 60) % 60) + ':' + two(s % 60);
+}
+function toggleWindow() {
+  if (audience || mode !== 'present') return;
+  if (slides) { slides.close(); return link(null); }
+  const win = open(location.href.split('#')[0] + '#audience-' + (cur + 1), 'claude-design-slides', `popup,width=${Math.min(1280, screen.availWidth)},height=${Math.round(Math.min(1280, screen.availWidth) * H / W)}`);
+  if (win) link(win); else $('label').textContent = 'The browser blocked the slide window. Allow pop-ups for this page, then try again.';
+}
+addEventListener('message', e => {
+  const m = e.data;
+  if (!m || typeof m !== 'object') return;
+  if (audience) { if (e.source === opener && m.deck === 'show' && boards[m.index]) show('present', m.index); return; }
+  if (!slides || e.source !== slides) return;
+  if (m.deck === 'step' && Number.isInteger(m.by)) step(m.by);
+  if (m.deck === 'ready') slides.postMessage({ deck: 'show', index: cur }, '*');
+});
 function toggleNotes() {
   if (!hasNotes || mode === 'mockup') return;
   notesOn = !notesOn; show(mode);
@@ -250,8 +315,8 @@ function toggleFull() {
   document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen().catch(() => {});
 }
 function fromHash() {
-  const m = /^#(mockup|present|read)(?:-(\d+))?$/.exec(location.hash);
-  show(m ? m[1] : mode, m && m[2] ? m[2] - 1 : cur);
+  const m = /^#(mockup|present|read|audience)(?:-(\d+))?$/.exec(location.hash);
+  show(m && m[1] !== 'audience' ? m[1] : m ? 'present' : mode, m && m[2] ? m[2] - 1 : cur);
 }
 
 /* Input */
@@ -285,7 +350,7 @@ view.addEventListener('dblclick', e => {
 view.addEventListener('click', e => {
   const slot = mode === 'present' && e.target.closest('.slot');
   if (!slot) return;
-  const r = slot.getBoundingClientRect(); step(e.clientX - r.left < r.width / 3 ? -1 : 1);
+  const r = slot.getBoundingClientRect(); step(!slot.closest('.upnext') && e.clientX - r.left < r.width / 3 ? -1 : 1);
 });
 view.addEventListener('scroll', () => {
   if (mode !== 'read' || !boards.length) return;
@@ -296,8 +361,10 @@ view.addEventListener('scroll', () => {
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || !boards.length) return;
   const k = e.key.toLowerCase(), go = { m: 'mockup', p: 'present', r: 'read' }[k];
+  if (audience ? go || 'ts'.includes(k) || k === 'escape' : false) return;
   if (go) return show(go);
   if (k === 't') return toggleNotes();
+  if (k === 's') return toggleWindow();
   if (k === 'f') return toggleFull();
   if (mode === 'mockup') {
     if (k === '0') fit(); else if (k === '+' || k === '=') zoom(scale * 1.2); else if (k === '-') zoom(scale / 1.2);
@@ -314,7 +381,8 @@ addEventListener('keydown', e => {
 document.querySelectorAll('[data-view]').forEach(b => { b.onclick = () => show(b.dataset.view); });
 $('minus').onclick = () => zoom(scale / 1.2); $('plus').onclick = () => zoom(scale * 1.2); $('fit').onclick = fit;
 $('prev').onclick = () => step(-1); $('next').onclick = () => step(1);
-$('notes').onclick = toggleNotes; $('full').onclick = toggleFull;
+$('notes').onclick = toggleNotes; $('full').onclick = $('expand').onclick = toggleFull; $('window').onclick = toggleWindow;
+setInterval(tick, 1000);
 // A mouse click should not leave focus on a button, or Space would press it again instead of advancing.
 document.addEventListener('click', e => { if (e.detail && document.activeElement?.matches('button, #view')) document.activeElement.blur(); });
 document.addEventListener('fullscreenchange', () => { root.classList.toggle('full', !!document.fullscreenElement); layout(); });
@@ -323,6 +391,12 @@ addEventListener('hashchange', fromHash);
 
 root.style.setProperty('--w', W + 'px'); root.style.setProperty('--h', H + 'px');
 document.title = $('title').textContent = TITLE;
+if (audience) {
+  document.title = TITLE + ' slides'; root.classList.add('audience'); $('expand').hidden = !document.fullscreenEnabled;
+  // The pointer and the full-screen button show only while the mouse moves.
+  let idle; addEventListener('pointermove', () => { root.classList.add('awake'); clearTimeout(idle); idle = setTimeout(() => root.classList.remove('awake'), 2000); });
+  opener?.postMessage({ deck: 'ready' }, '*');
+}
 $('count').textContent = boards.length ? boards.length + (boards.length === 1 ? ' artboard' : ' artboards') : '';
 $('empty').hidden = !!boards.length;
 document.querySelector('.views').hidden = !boards.length;
