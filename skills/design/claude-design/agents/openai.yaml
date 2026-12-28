@@ -1,8 +1,8 @@
 interface:
   display_name: Claude Design
-  short_description: Create HTML artboards on an interactive canvas
-  default_prompt: Use $claude-design to create HTML artboards, one file each, on a shared
-    canvas.
+  short_description: HTML artboards to compare, present, or read
+  default_prompt: Use $claude-design to create HTML artboards I can compare on a canvas,
+    present with a transcript, or read as a page.
   icon_small: assets/icon.svg
   icon_large: assets/icon.svg
 policy:

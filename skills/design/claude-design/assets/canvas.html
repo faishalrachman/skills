@@ -1,46 +1,332 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Design canvas</title><style>
-*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:#111217;color:#eee;font:14px ui-sans-serif,system-ui,sans-serif;overflow:hidden}header{height:56px;display:flex;align-items:center;gap:14px;padding:0 20px;border-bottom:1px solid #292b32;background:#18191f}header strong{font-size:16px;letter-spacing:-.02em}#count{color:#92939e}.tools{margin-left:auto;display:flex;align-items:center;gap:8px}button{font:inherit;color:inherit;background:#26272f;border:1px solid #3a3c45;border-radius:7px;padding:5px 11px;cursor:pointer}button:hover{background:#30323b}#zoomlabel{color:#92939e;min-width:38px;text-align:center}#canvas{position:relative;height:calc(100vh - 56px);overflow:hidden;cursor:grab;touch-action:none}#canvas.dragging{cursor:grabbing}#world{position:absolute;top:0;left:0;transform-origin:0 0}.frame{position:absolute;width:var(--w)}.framebar{display:flex;justify-content:space-between;height:28px;color:#92939e;font-size:12px}.frame iframe{display:block;width:var(--w);height:var(--h);border:0;background:#fff;border-radius:3px;box-shadow:0 12px 40px #0007;pointer-events:none}#empty{display:none;position:absolute;inset:0;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#92939e;line-height:1.8;padding:24px}#empty p{margin:0}#empty code{color:#c8a8ff}
-</style></head><body><header><strong>Design canvas</strong><span id="count"></span><div class="tools"><button id="fit">Fit</button><button id="minus">−</button><span id="zoomlabel"></span><button id="plus">+</button></div></header><main id="canvas"><div id="world"></div><div id="empty"><p>No artboards yet.</p><p>Add one HTML file per artboard to <code>FILES</code> in this file.</p></div></main><script>
-// One entry per artboard. Paths are relative to this file.
+<!doctype html>
+<html lang="en" data-mode="mockup">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="HTML artboards as a canvas, a presentation, or a page to read.">
+<title>Design canvas</title>
+<style>
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: custom · idea: "one set of boards, and the room light changes with the job" · signature: the transcript that follows its board from stage to page
+ * paper: oklch(89% 0.006 165) · accent: oklch(43% 0.09 165) · display: system-ui · body: system-ui · nav: top bar with three views · posture: restrained · v2.0.0 */
+:root {
+  --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px;
+  --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.1875rem; --text-xl: 1.4375rem;
+  --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-code: ui-monospace, Menlo, Consolas, monospace;
+  --dur-micro: 120ms; --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --radius-control: 6px; --radius-board: 2px;
+  --color-blank: oklch(99.5% 0.002 165);
+  --shadow-board: 0 1px 2px oklch(20% 0.01 165 / 0.18);
+
+  /* Mockup: a mid-grey pasteboard, so light and dark boards both read true. */
+  --color-paper: oklch(89% 0.006 165); --color-paper-2: oklch(95.5% 0.004 165); --color-paper-3: oklch(86% 0.008 165);
+  --color-ink: oklch(23% 0.012 165); --color-muted: oklch(43% 0.012 165); --color-rule: oklch(79% 0.008 165);
+  --color-accent: oklch(43% 0.09 165); --color-accent-ink: oklch(98% 0.005 165); --color-focus: oklch(43% 0.13 165);
+}
+/* Present: the lights go down. */
+:root[data-mode="present"] {
+  --color-paper: oklch(17% 0.01 165); --color-paper-2: oklch(22% 0.01 165); --color-paper-3: oklch(30% 0.012 165);
+  --color-ink: oklch(94% 0.006 165); --color-muted: oklch(76% 0.01 165); --color-rule: oklch(34% 0.012 165);
+  --color-accent: oklch(84% 0.07 165); --color-accent-ink: oklch(20% 0.02 165); --color-focus: oklch(84% 0.1 165);
+}
+/* Read: the lights come up. */
+:root[data-mode="read"] {
+  --color-paper: oklch(97.5% 0.004 165); --color-paper-2: oklch(95% 0.005 165); --color-paper-3: oklch(90% 0.008 165);
+  --color-rule: oklch(87% 0.007 165);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; overflow-x: clip; }
+body { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--color-paper); color: var(--color-ink); font: var(--text-md)/1.5 var(--font-body); font-synthesis: none; }
+::selection { background: var(--color-accent); color: var(--color-accent-ink); }
+* { scrollbar-color: var(--color-muted) transparent; }
+[hidden] { display: none !important; }
+
+/* Bar */
+.bar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--space-xs) var(--space-md); padding: var(--space-xs) var(--space-md); background: var(--color-paper-2); border-bottom: 1px solid var(--color-rule); }
+.name { display: flex; align-items: baseline; gap: var(--space-sm); min-width: 0; }
+.name h1 { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-md); font-weight: 600; line-height: 1.4; }
+.name span { flex-shrink: 0; color: var(--color-muted); font-size: var(--text-sm); }
+.group { display: flex; align-items: center; gap: var(--space-2xs); }
+.tools { justify-self: end; }
+button { position: relative; min-width: 36px; height: 36px; padding: 0 var(--space-sm); border: 0; border-radius: var(--radius-control); background: transparent; color: var(--color-ink); font: 500 var(--text-sm)/1 var(--font-body); white-space: nowrap; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out); }
+button::after { content: ""; position: absolute; inset: -4px 0; }
+button:hover { background: var(--color-paper-3); }
+button:active { background: var(--color-rule); }
+button[aria-pressed="true"] { background: var(--color-accent); color: var(--color-accent-ink); }
+#notes[aria-pressed="true"] { background: var(--color-paper-3); color: var(--color-ink); }
+button:disabled { color: var(--color-muted); background: transparent; cursor: default; opacity: 0.6; }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+#view:focus-visible { outline-offset: -2px; }
+#zoom { min-width: 48px; text-align: center; color: var(--color-muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+
+/* Boards: one set of iframes, laid out three ways */
+#view { position: relative; min-height: 0; }
+.stage { position: relative; width: calc(var(--w) * var(--s)); height: calc(var(--h) * var(--s)); overflow: clip; background: var(--color-blank); border-radius: var(--radius-board); box-shadow: var(--shadow-board); }
+.stage iframe { display: block; width: var(--w); height: var(--h); border: 0; transform: scale(var(--s)); transform-origin: 0 0; pointer-events: none; }
+.board h2 { margin: 0; font-weight: 600; }
+.notes p { margin: 0 0 var(--space-md); overflow-wrap: break-word; text-wrap: pretty; }
+.notes p:last-child { margin-bottom: 0; }
+.notes .none { color: var(--color-muted); }
+
+[data-mode="mockup"] #view { overflow: clip; cursor: grab; touch-action: none; user-select: none; }
+[data-mode="mockup"] #view.dragging { cursor: grabbing; }
+[data-mode="mockup"] #world { position: absolute; inset: 0 auto auto 0; transform-origin: 0 0; }
+[data-mode="mockup"] .board { position: absolute; left: var(--x); top: var(--y); width: var(--w); }
+[data-mode="mockup"] .board h2 { position: absolute; bottom: 100%; left: 0; max-width: 100%; padding-bottom: 0.4em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(var(--text-sm) * var(--inv)); font-weight: 500; line-height: 1.3; }
+[data-mode="mockup"] .notes { display: none; }
+
+[data-mode="present"] #view { overflow: clip; }
+[data-mode="present"] #world { height: 100%; }
+[data-mode="present"] .board { display: none; height: 100%; }
+[data-mode="present"] .board.current { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+[data-mode="present"] .board h2 { display: none; }
+[data-mode="present"] .slot { display: grid; place-items: center; min-width: 0; min-height: 0; overflow: clip; cursor: pointer; }
+[data-mode="present"] .notes { display: none; overflow-y: auto; padding: var(--space-lg); background: var(--color-paper-2); border-left: 1px solid var(--color-rule); font-size: var(--text-lg); line-height: 1.6; }
+[data-mode="present"][data-notes="on"] .board.current { grid-template-columns: minmax(0, 1fr) minmax(280px, 26%); }
+[data-mode="present"][data-notes="on"] .notes { display: block; }
+.full .bar, .full .steps { display: none; }
+
+[data-mode="read"] #view { overflow-y: auto; }
+[data-mode="read"] #world { max-width: calc(min(var(--w), 960px) + 2 * var(--space-lg)); margin: 0 auto; padding: var(--space-2xl) var(--space-lg) var(--space-3xl); }
+[data-mode="read"] .board + .board { margin-top: var(--space-3xl); }
+[data-mode="read"] .board { scroll-margin-top: var(--space-lg); }
+[data-mode="read"] .board h2 { margin-bottom: var(--space-md); font-size: var(--text-xl); line-height: 1.3; text-wrap: balance; }
+[data-mode="read"] .notes { max-width: 65ch; margin-top: var(--space-lg); font-size: var(--text-lg); line-height: 1.65; }
+[data-mode="read"][data-notes="off"] .notes, [data-mode="read"] .notes.missing { display: none; }
+
+/* Steps, present only */
+.steps { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--space-md); padding: var(--space-xs) var(--space-md); background: var(--color-paper-2); border-top: 1px solid var(--color-rule); }
+.steps p { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-sm); }
+#where { color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.steps .group { justify-self: end; }
+
+#empty { position: absolute; inset: 0; display: grid; align-content: center; justify-items: start; gap: var(--space-xs); width: min(100%, 520px); margin: 0 auto; padding: var(--space-lg); }
+#empty h2, #empty p { margin: 0; }
+#empty h2 { font-size: var(--text-xl); line-height: 1.3; }
+code { font-family: var(--font-code); font-size: 0.92em; }
+
+@media (max-width: 60rem) {
+  .bar { grid-template-columns: minmax(0, 1fr) auto; }
+  .views { grid-row: 2; grid-column: 1 / -1; }
+  .views button { flex: 1; }
+  [data-mode="present"][data-notes="on"] .board.current { grid-template: minmax(0, 1fr) minmax(0, 38%) / minmax(0, 1fr); }
+  [data-mode="present"] .notes { border-left: 0; border-top: 1px solid var(--color-rule); padding: var(--space-md); font-size: var(--text-md); }
+  [data-mode="read"] #world { padding: var(--space-xl) var(--space-md) var(--space-2xl); }
+  [data-mode="read"] .board + .board { margin-top: var(--space-2xl); }
+}
+@media (max-width: 30rem) { .name span { display: none; } }
+@media (prefers-reduced-motion: reduce) { button { transition: none; } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="name"><h1 id="title"></h1><span id="count"></span></div>
+  <div class="group views" role="group" aria-label="View">
+    <button data-view="mockup" aria-keyshortcuts="M" title="Mockup (M)">Mockup</button>
+    <button data-view="present" aria-keyshortcuts="P" title="Present (P)">Present</button>
+    <button data-view="read" aria-keyshortcuts="R" title="Read (R)">Read</button>
+  </div>
+  <div class="group tools">
+    <button data-in="mockup" id="minus" aria-label="Zoom out">−</button>
+    <span data-in="mockup" id="zoom"></span>
+    <button data-in="mockup" id="plus" aria-label="Zoom in">+</button>
+    <button data-in="mockup" id="fit" title="Fit all (0)">Fit</button>
+    <button data-in="present read" id="notes" aria-keyshortcuts="T" title="Transcript (T)">Transcript</button>
+    <button data-in="present" id="full" aria-keyshortcuts="F" title="Full screen (F)">Full screen</button>
+  </div>
+</header>
+<main id="view" aria-label="Artboards">
+  <div id="world"></div>
+  <div id="empty" hidden>
+    <h2>No artboards yet</h2>
+    <p>Save each one as its own HTML file, then list it in <code>FILES</code> inside this file and reload.</p>
+  </div>
+</main>
+<footer class="steps" data-in="present">
+  <p id="label"></p>
+  <p id="where" role="status"></p>
+  <div class="group">
+    <button id="prev">Previous</button>
+    <button id="next">Next</button>
+  </div>
+</footer>
+<script>
+// One entry per artboard, in presentation order. Paths are relative to this file.
+// `notes` is the transcript: what is said over this artboard. A blank line starts a new paragraph.
 const FILES = [
-  // { name: 'Hero', src: 'artboards/01-hero.html' },
+  // { name: 'Hero', src: 'artboards/01-hero.html', notes: `What the speaker says here.` },
 ];
 
-// Artboard size, and how many artboards per row.
-const W = 800, H = 450, COLS = 4;
-const GAP = 50, BAR = 28, MIN = .02, MAX = 4;
-let scale = .55, tx = 80, ty = 120, drag = null, fitted = true;
-const $ = id => document.getElementById(id), canvas = $('canvas'), world = $('world');
-const esc = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-function update() { world.style.transform = `translate(${tx}px,${ty}px) scale(${scale})`; $('zoomlabel').textContent = Math.round(scale * 100) + '%'; }
-function zoom(next, x = canvas.clientWidth / 2, y = canvas.clientHeight / 2) { fitted = false; next = Math.min(MAX, Math.max(MIN, next)); tx = x - (x - tx) * next / scale; ty = y - (y - ty) * next / scale; scale = next; update(); }
-function fit() { fitted = true; if (!FILES.length) return update(); const cols = Math.min(COLS, FILES.length), rows = Math.ceil(FILES.length / COLS), w = cols * (W + GAP) - GAP, h = rows * (H + BAR + GAP) - GAP; scale = Math.max(MIN, Math.min(1, canvas.clientWidth / w, canvas.clientHeight / h) * .92); tx = (canvas.clientWidth - w * scale) / 2; ty = (canvas.clientHeight - h * scale) / 2; update(); }
-function render() {
-  world.innerHTML = '';
-  world.style.setProperty('--w', W + 'px'); world.style.setProperty('--h', H + 'px');
-  $('count').textContent = FILES.length ? FILES.length + (FILES.length === 1 ? ' artboard' : ' artboards') : '';
-  $('empty').style.display = FILES.length ? 'none' : 'flex';
-  FILES.forEach((f, i) => {
-    const el = document.createElement('div');
-    el.className = 'frame';
-    el.style.left = i % COLS * (W + GAP) + 'px';
-    el.style.top = Math.floor(i / COLS) * (H + BAR + GAP) + 'px';
-    el.innerHTML = `<div class="framebar"><span>${String(i + 1).padStart(2, '0')} · ${esc(f.name || f.src)}</span><span>${W} × ${H}</span></div><iframe sandbox="" title="${esc(f.name || f.src)}"></iframe>`;
-    el.querySelector('iframe').src = f.src;
-    world.appendChild(el);
-  });
+const TITLE = 'Design canvas';
+const MODE = 'mockup';                  // opening view: 'mockup', 'present' or 'read'
+const W = 800, H = 450, COLS = 4;       // artboard size, and artboards per row in Mockup
+
+const GAP = 80, PAD = 48, MIN = .02, MAX = 4, MODES = ['mockup', 'present', 'read'];
+const $ = id => document.getElementById(id), root = document.documentElement, view = $('view'), world = $('world');
+const hasNotes = FILES.some(f => (f.notes || '').trim());
+let mode = MODES.includes(MODE) ? MODE : 'mockup', cur = 0, notesOn = hasNotes;
+let scale = 1, tx = 0, ty = 0, drag = null, fitted = true;
+
+const boards = FILES.map((f, i) => {
+  const name = f.name || f.src, el = document.createElement('section');
+  el.className = 'board';
+  el.style.setProperty('--x', i % COLS * (W + GAP) + 'px');
+  el.style.setProperty('--y', Math.floor(i / COLS) * (H + GAP) + 'px');
+  el.innerHTML = '<h2></h2><div class="slot"><div class="stage"><iframe sandbox=""></iframe></div></div><div class="notes" role="region" tabindex="0"></div>';
+  el.querySelector('h2').textContent = name;
+  const frame = el.querySelector('iframe'), notes = el.querySelector('.notes');
+  frame.title = name; frame.src = f.src;
+  notes.setAttribute('aria-label', 'Transcript: ' + name);
+  const parts = (f.notes || '').split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
+  for (const text of parts.length ? parts : ['No transcript for this artboard.']) {
+    const p = document.createElement('p'); p.textContent = text; if (!parts.length) p.className = 'none'; notes.append(p);
+  }
+  notes.classList.toggle('missing', !parts.length);
+  world.append(el);
+  return el;
+});
+
+/* Mockup */
+function place() {
+  world.style.transform = mode === 'mockup' ? `translate(${tx}px,${ty}px) scale(${scale})` : '';
+  world.style.setProperty('--inv', Math.min(3.5, 1 / scale));
+  $('zoom').textContent = Math.round(scale * 100) + '%';
 }
-canvas.addEventListener('pointerdown', e => { if (e.button !== 0) return; drag = { x: e.clientX, y: e.clientY, tx, ty }; canvas.setPointerCapture(e.pointerId); canvas.classList.add('dragging'); });
-canvas.addEventListener('pointermove', e => { if (!drag) return; fitted = false; tx = drag.tx + e.clientX - drag.x; ty = drag.ty + e.clientY - drag.y; update(); });
-for (const type of ['pointerup', 'pointercancel']) canvas.addEventListener(type, () => { drag = null; canvas.classList.remove('dragging'); });
+function zoom(next, x = view.clientWidth / 2, y = view.clientHeight / 2) {
+  fitted = false; next = Math.min(MAX, Math.max(MIN, next));
+  tx = x - (x - tx) * next / scale; ty = y - (y - ty) * next / scale; scale = next; place();
+}
+function fit() {
+  fitted = true;
+  const cols = Math.min(COLS, FILES.length) || 1, rows = Math.ceil(FILES.length / COLS) || 1;
+  const w = cols * (W + GAP) - GAP, h = rows * (H + GAP) - GAP;
+  scale = Math.max(MIN, Math.min(1, (view.clientWidth - PAD * 2) / w, (view.clientHeight - PAD * 2) / h));
+  tx = (view.clientWidth - w * scale) / 2; ty = (view.clientHeight - h * scale) / 2; place();
+}
+
+/* All views */
+function layout() {
+  let s = 1;
+  if (boards.length && mode !== 'mockup') {
+    const slot = boards[cur].querySelector('.slot'), pad = document.fullscreenElement ? 0 : PAD;
+    s = mode === 'present'
+      ? Math.min((slot.clientWidth - pad) / W, (slot.clientHeight - pad) / H)
+      : Math.min(1, slot.clientWidth / W, (view.clientHeight - PAD) / H);
+  }
+  root.style.setProperty('--s', Math.max(MIN, s));
+  if (mode === 'mockup' && fitted) fit(); else place();
+}
+function status() {
+  history.replaceState(null, '', '#' + mode + (mode === 'mockup' || !boards.length ? '' : '-' + (cur + 1)));
+  if (!boards.length) return;
+  $('label').textContent = FILES[cur].name || FILES[cur].src;
+  $('where').textContent = `${cur + 1} of ${boards.length}`;
+  $('prev').disabled = cur === 0; $('next').disabled = cur === boards.length - 1;
+}
+function show(next, index = cur) {
+  mode = next; cur = Math.max(0, Math.min(boards.length - 1, index));
+  // Only Read scrolls, so only Read needs a focusable view.
+  if (mode === 'read') view.tabIndex = 0; else view.removeAttribute('tabindex');
+  root.dataset.mode = mode; root.dataset.notes = notesOn ? 'on' : 'off';
+  if (mode !== 'present' && document.fullscreenElement) document.exitFullscreen();
+  document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === mode));
+  document.querySelectorAll('[data-in]').forEach(e => { e.hidden = !boards.length || !e.dataset.in.split(' ').includes(mode); });
+  $('notes').hidden ||= !hasNotes; $('full').hidden ||= !document.fullscreenEnabled;
+  $('notes').setAttribute('aria-pressed', notesOn);
+  boards.forEach((b, i) => b.classList.toggle('current', i === cur));
+  layout(); view.scrollTop = 0;
+  if (boards.length && mode === 'read' && cur) boards[cur].scrollIntoView();
+  if (boards.length) boards[cur].querySelector('.notes').scrollTop = 0;
+  status();
+}
+const step = d => { if (boards[cur + d]) show('present', cur + d); };
+function toggleNotes() {
+  if (!hasNotes || mode === 'mockup') return;
+  notesOn = !notesOn; show(mode);
+}
+function toggleFull() {
+  if (mode !== 'present' || !document.fullscreenEnabled) return;
+  document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen().catch(() => {});
+}
+function fromHash() {
+  const m = /^#(mockup|present|read)(?:-(\d+))?$/.exec(location.hash);
+  show(m ? m[1] : mode, m && m[2] ? m[2] - 1 : cur);
+}
+
+/* Input */
+view.addEventListener('pointerdown', e => {
+  if (mode !== 'mockup' || e.button !== 0) return;
+  drag = { x: e.clientX, y: e.clientY, tx, ty }; view.setPointerCapture(e.pointerId); view.classList.add('dragging');
+});
+view.addEventListener('pointermove', e => {
+  if (!drag) return;
+  fitted = false; tx = drag.tx + e.clientX - drag.x; ty = drag.ty + e.clientY - drag.y; place();
+});
+for (const type of ['pointerup', 'pointercancel']) view.addEventListener(type, () => { drag = null; view.classList.remove('dragging'); });
 // Scroll pans; Ctrl/Cmd + scroll (and trackpad pinch) zooms at the pointer.
-canvas.addEventListener('wheel', e => {
+view.addEventListener('wheel', e => {
+  if (mode !== 'mockup') return;
   e.preventDefault();
-  const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? canvas.clientHeight : 1;
-  if (e.ctrlKey || e.metaKey) { const r = canvas.getBoundingClientRect(), d = Math.max(-50, Math.min(50, e.deltaY * unit)); return zoom(scale * Math.exp(-d * .005), e.clientX - r.left, e.clientY - r.top); }
-  fitted = false; tx -= (e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX) * unit; ty -= (e.shiftKey && !e.deltaX ? 0 : e.deltaY) * unit; update();
+  const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? view.clientHeight : 1;
+  if (e.ctrlKey || e.metaKey) {
+    const r = view.getBoundingClientRect(), d = Math.max(-50, Math.min(50, e.deltaY * unit));
+    return zoom(scale * Math.exp(-d * .005), e.clientX - r.left, e.clientY - r.top);
+  }
+  const side = e.shiftKey && !e.deltaX;
+  fitted = false; tx -= (side ? e.deltaY : e.deltaX) * unit; ty -= (side ? 0 : e.deltaY) * unit; place();
 }, { passive: false });
-addEventListener('resize', () => { if (fitted) fit(); });
+view.addEventListener('dblclick', e => {
+  if (mode !== 'mockup') return;
+  const hit = document.elementsFromPoint(e.clientX, e.clientY).find(n => n.closest('.stage'));
+  if (hit) show('present', boards.indexOf(hit.closest('.board')));
+});
+// Present: click the artboard for the next one, its left third for the previous one.
+view.addEventListener('click', e => {
+  const slot = mode === 'present' && e.target.closest('.slot');
+  if (!slot) return;
+  const r = slot.getBoundingClientRect(); step(e.clientX - r.left < r.width / 3 ? -1 : 1);
+});
+view.addEventListener('scroll', () => {
+  if (mode !== 'read' || !boards.length) return;
+  const line = view.getBoundingClientRect().top + view.clientHeight / 2;
+  const at = Math.max(0, boards.findLastIndex(b => b.getBoundingClientRect().top <= line));
+  if (at !== cur) { cur = at; status(); }
+}, { passive: true });
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || !boards.length) return;
+  const k = e.key.toLowerCase(), go = { m: 'mockup', p: 'present', r: 'read' }[k];
+  if (go) return show(go);
+  if (k === 't') return toggleNotes();
+  if (k === 'f') return toggleFull();
+  if (mode === 'mockup') {
+    if (k === '0') fit(); else if (k === '+' || k === '=') zoom(scale * 1.2); else if (k === '-') zoom(scale / 1.2);
+    return;
+  }
+  if (mode !== 'present') return;
+  if (k === 'escape') return show('mockup');
+  if (k === ' ' && e.target.closest('button')) return;
+  if (['arrowup', 'arrowdown'].includes(k) && e.target.closest('.notes')) return;
+  const d = { arrowright: 1, arrowdown: 1, pagedown: 1, ' ': e.shiftKey ? -1 : 1, arrowleft: -1, arrowup: -1, pageup: -1, home: -cur, end: boards.length - 1 - cur }[k];
+  if (d === undefined) return;
+  e.preventDefault(); if (d) step(d);
+});
+document.querySelectorAll('[data-view]').forEach(b => { b.onclick = () => show(b.dataset.view); });
 $('minus').onclick = () => zoom(scale / 1.2); $('plus').onclick = () => zoom(scale * 1.2); $('fit').onclick = fit;
-render(); fit();
-</script></body></html>
+$('prev').onclick = () => step(-1); $('next').onclick = () => step(1);
+$('notes').onclick = toggleNotes; $('full').onclick = toggleFull;
+// A mouse click should not leave focus on a button, or Space would press it again instead of advancing.
+document.addEventListener('click', e => { if (e.detail && document.activeElement?.matches('button, #view')) document.activeElement.blur(); });
+document.addEventListener('fullscreenchange', () => { root.classList.toggle('full', !!document.fullscreenElement); layout(); });
+addEventListener('resize', layout);
+addEventListener('hashchange', fromHash);
+
+root.style.setProperty('--w', W + 'px'); root.style.setProperty('--h', H + 'px');
+document.title = $('title').textContent = TITLE;
+$('count').textContent = boards.length ? boards.length + (boards.length === 1 ? ' artboard' : ' artboards') : '';
+$('empty').hidden = !!boards.length;
+document.querySelector('.views').hidden = !boards.length;
+fromHash();
+</script>
+</body>
+</html>
