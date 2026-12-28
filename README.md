@@ -31,6 +31,7 @@ Skills for code work.
 
 - **[yagni](./skills/yagni/SKILL.md)** — Laziest-solution-that-works mode in caveman speak. Build the minimum code that fully solves the real task, and say it in ultracave fragments with full technical accuracy. Levels: `lite`, `full`, `ultra`. Triggers on `/yagni`, "be lazy", "simplest solution", or complaints about over-engineering.
 - **[data-analytics](./skills/data-analytics/SKILL.md)** — Generic SQL analytics over any data source: remote DB via MCP, or CSV/Excel/Parquet/SQLite/local Postgres/MySQL via DuckDB. Caches a relation/field map to `data/db-relations.md` on first use, then pulls data or hunts anomalies by business logic and writes every result to `data/<slug>.md` + `.xlsx`.
+- **[trd](./skills/trd/SKILL.md)** — Write a TRD from a PRD and the real code: database design, one sequence diagram per scenario, API and event contracts with owners, and changes per service. `scripts/render.js` turns Mermaid files into PNGs; the source stays in an expand below each image. Saves to Confluence as a draft or to Markdown. Triggers on `/trd`, "buatin TRD", "tech spec", "technical design".
 
 ### Product
 

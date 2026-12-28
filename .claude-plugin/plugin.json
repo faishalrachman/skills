@@ -16,6 +16,7 @@
     "./skills/product/grill-with-docs",
     "./skills/nulis",
     "./skills/claude-design",
-    "./skills/mockup-canvas"
+    "./skills/mockup-canvas",
+    "./skills/trd"
   ]
 }
