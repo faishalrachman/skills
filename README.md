@@ -59,6 +59,7 @@ Skills for writing.
 - **[writing-style](./skills/writing/writing-style/SKILL.md)** — Faishal's Indonesian style for theses, paper reviews, and technical prose, plus an AI-slop detection mode.
 - **[humanizer-cs](./skills/writing/humanizer-cs/SKILL.md)** — Humanizer for computer science writing in natural Indonesian-English. CS terms stay in English. Four personas: researcher, student, speaker, website. `scripts/cek.py` flags common violations.
 - **[essay-style](./skills/writing/essay-style/SKILL.md)** — Explanatory essays, video scripts, posts, and talks in the style of Ferry Irwandi's Docuvlog: one "kok bisa?" question, cause-and-effect chains, concrete numbers. Triggers on `/essay-style`.
+- **[naskah-shorts](./skills/writing/naskah-shorts/SKILL.md)** — Indonesian scripts for Shorts, Reels, and TikTok where the viewer does the building: the obvious way breaks, a part fixes it, until "Selamat, kamu udah bikin truk". Three patterns with three source scripts as examples. Every factual line needs a reference that was actually opened; `scripts/cek_naskah.py` checks style, missing references, and whether each quote is on its page. Triggers on `/naskah-shorts`, "naskah shorts", "skrip reels".
 
 ### Study
 
