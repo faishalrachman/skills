@@ -45,10 +45,11 @@ Pola: rantai. 192 kata, sekitar 85 detik.
 | 21 | Situs https memakai susunan yang sama: kunci publik, kunci bersama, sertifikat | [Transport Layer Security](https://en.wikipedia.org/wiki/Transport_Layer_Security), [HTTPS](https://en.wikipedia.org/wiki/HTTPS) | "The protocols use a handshake with an asymmetric cipher to establish not only cipher settings but also a session-specific shared key with which further communication is encrypted using a symmetric cipher."; "The authentication aspect of HTTPS requires a trusted third party to sign server-side digital certificates." |
 | 22 | Kecepatan superkomputer peringkat pertama, per Juni 2026 | [TOP500](https://en.wikipedia.org/wiki/TOP500), [El Capitan](https://en.wikipedia.org/wiki/El_Capitan_(supercomputer)) | "As of June 2026, China's LineShine is the most powerful supercomputer in the TOP500, reaching 2,198 petaFlops on the LINPACK benchmarks."; "It was surpassed as the fastest supercomputer in the world by LineShine." |
 | 22 | Cara menghitung lama menebak kunci | [Brute-force attack](https://en.wikipedia.org/wiki/Brute-force_attack) | "a speed of 100 petaFLOPS which could theoretically check 100 trillion ... AES keys per second (assuming 1000 operations per check)" |
+| 22 | Hitungan halaman lain: mencoba semua kunci 128 bit butuh lebih dari 10 juta triliun tahun | [Symmetric-key algorithm](https://en.wikipedia.org/wiki/Symmetric-key_algorithm) | "reduce the time required to test all possible iterations from over 10 quintillion years to about six months" |
 | 22 | Kunci terpendek AES 128 bit | [Advanced Encryption Standard](https://en.wikipedia.org/wiki/Advanced_Encryption_Standard) | "a key size of 128, 192, or 256 bits" |
 
 Cerita: 1-3, 19, 23-25
-Hitungan: kalimat 22 = 2^128 kunci ÷ (2.198 petaFLOPS ÷ 1.000 operasi per kunci) = sekitar 4.900 triliun tahun buat semua kunci. Rata-rata ketemu di separuhnya, jadi tetap ribuan triliun.
+Hitungan: kalimat 22 = 2^128 kunci ÷ (2.198 petaFLOPS ÷ 1.000 operasi per kunci) = sekitar 4.900 triliun tahun buat semua kunci. Rata-rata ketemu di separuhnya, jadi tetap ribuan triliun. Halaman kedua menyebut lebih lama lagi, jadi yang dipakai angka yang lebih kecil.
 Penyederhanaan: sandi geser dan sandi kata rahasia sekarang gampang dibongkar. Di https tugasnya dipegang AES. Kata rahasianya juga bisa dihitung berdua (Diffie-Hellman), bukan dikirim dalam kotak.
 
 ## Yang dicontohkan

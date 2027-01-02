@@ -44,11 +44,12 @@ Aturannya:
 
 1. **Riset dulu, baru rantai.** Cerita disusun dari fakta yang sudah punya sumber. Menulis dari ingatan lalu mencari sumber yang cocok itu terbalik, dan di situ fakta palsu masuk.
 2. **Halamannya dibuka di sesi ini.** Cuplikan hasil pencarian belum cukup. Salin kalimat aslinya yang menyatakan klaim itu. URL atau kutipan dari ingatan sama dengan fakta palsu.
-3. **Klaim tidak lebih kuat dari kutipannya.** Sumber bilang "can", naskah bilang "bisa", bukan "selalu". Angka tidak dibulatkan supaya lebih heboh.
-4. **Pilih sumber dari atas.** Pabriknya, lembaga standar, pemerintah, universitas, jurnal. Lalu ensiklopedia dan media besar. Forum, blog konten, dan jawaban AI tidak dipakai. Rekor ("terbesar di dunia") butuh dua sumber berbeda.
-5. **Hitungan ditulis.** Angka konversi boleh, asal bahan hitungnya bersumber.
-6. **Tidak ketemu, dibuang.** Ganti dengan bagian lain yang ada sumbernya, sekalipun kamu yakin klaimnya benar. Jangan diperhalus jadi "konon" atau "katanya".
-7. **Situsnya tidak bisa dibuka.** Pakai bahan dari user, ditulis `bahan user: [nama berkas]`. Kalau tidak ada, sebutkan situs yang perlu diizinkan, lalu serahkan kerangka dan daftar fakta yang harus dicari. Jangan menyerahkan naskah jadi.
+3. **Klaim tidak lebih kuat dari kutipannya.** Sumber bilang "can", naskah bilang "bisa", bukan "selalu". Angka tidak dibulatkan supaya lebih heboh. Kalimat yang bisa dibaca dua cara, misalnya urutan langkahnya, dicocokkan dulu ke halaman lain.
+4. **Pilih sumber dari atas.** Pabriknya, lembaga standar, pemerintah, universitas, jurnal. Lalu ensiklopedia dan media besar. Forum, blog konten, dan jawaban AI tidak dipakai.
+5. **Angka dan batas butuh dua halaman.** Kutipan yang cocok masih bisa salah, karena halamannya sendiri bisa salah. Waktu skill ini diuji, satu naskah kapal selam menulis "Lewat 91 meter, cahaya matahari udah enggak kelihatan", lengkap dengan URL dan kutipannya. Halaman lain bilang cahayanya baru mulai pudar di sekitar 200 meter. Kalau dua halaman saling membantah, angkanya dibuang. Rekor ditambah tanggal datanya, karena cepat basi. Takaran resep boleh dari satu halaman, asal semuanya dari resep itu.
+6. **Hitungan ditulis.** Angka konversi boleh, asal bahan hitungnya bersumber.
+7. **Tidak ketemu, dibuang.** Ganti dengan bagian lain yang ada sumbernya, sekalipun kamu yakin klaimnya benar. Jangan diperhalus jadi "konon" atau "katanya".
+8. **Situsnya tidak bisa dibuka.** Pakai bahan dari user, ditulis `bahan user: [nama berkas]`. Kalau tidak ada, sebutkan situs yang perlu diizinkan, lalu serahkan kerangka dan daftar fakta yang harus dicari. Jangan menyerahkan naskah jadi.
 
 Ini yang terjadi waktu contoh di folder `references/` ditulis dari ingatan dulu, baru dicek. Semuanya tadinya terasa benar.
 
@@ -121,7 +122,7 @@ Urutkan supaya perbaikan satu melahirkan masalah berikutnya. "Tapi" dipakai kala
 
 1. "Kalau kamu [aksi sepele], selamat kamu berhasil [hasil kecil]."
 2. "Tapi itu baru pemanasan."
-3. Tiga atau empat perintah pendek. Masing-masing membawa ciri yang kelihatan atau batasnya: "Pilih yang utuh dan tenggelam." "Tetap lembab, jangan sampai banjir."
+3. Tiga atau empat perintah pendek. Masing-masing membawa ciri yang kelihatan atau batasnya: "Jaga kapasnya tetap lembab, jangan sampai banjir." "Siram secukupnya, lalu sabar."
 4. Waktu, lalu hasil pertama: "Satu dua hari, akar kecilnya nongol."
 5. "Kok bisa padahal [yang disangka perlu]?" Langsung dijawab satu gambar: "Ternyata dia bawa bekal sendiri di dalam bijinya."
 6. Naik tingkat: dua atau tiga perintah lagi.
@@ -223,7 +224,7 @@ Naskah shorts yang bagus menurut kebiasaan umum tetap bisa meleset dari gaya ini
 ## Alur
 
 1. Tetapkan pola, durasi, benda taruhan, dan poros.
-2. Riset. Kumpulkan calon bagian atau langkah, cari halamannya, lalu ambil kalimat aslinya dengan `cek_naskah.py --cari 'pola' URL [URL ...]`. Situs yang ditolak jaringan langsung ketahuan, jadi pindah ke halaman yang bisa dibuka (biasanya Wikipedia). Isi tabel bahan: bagian, yang rusak tanpanya, cara kerja, URL, kutipan asli. Baris tanpa kutipan dicoret.
+2. Riset. Kumpulkan calon bagian atau langkah, cari halamannya, lalu ambil kalimat aslinya dengan `cek_naskah.py --cari 'pola' URL [URL ...]`. Situs yang ditolak jaringan langsung ketahuan, jadi pindah ke halaman yang bisa dibuka (biasanya Wikipedia). Untuk angka, minta dua halaman sekaligus. Isi tabel bahan: bagian, yang rusak tanpanya, cara kerja, URL, kutipan asli. Baris tanpa kutipan dicoret.
 3. Susun kerangka hanya dari baris yang tersisa. Buka contoh yang sepola di `references/`.
 4. Tulis narasinya satu tarikan, lalu baca nyaring dalam kepala.
 5. Jalankan `cek_naskah.py --narasi`. Perbaiki KERAS, putuskan TINJAU dari konteks.
@@ -253,7 +254,7 @@ Hitungan: kalimat 28 = [angka bersumber] ÷ [angka bersumber]
 Penyederhanaan: [kalau ada]
 ```
 
-Tiap nomor kalimat harus ada di tabel atau di baris Cerita, tanpa kecuali. Untuk `cue`, tambahkan hasil `cek_naskah.py --cue`. Untuk `storyboard`, narasinya jadi tabel Narasi dan Gambar. Judul hanya bila diminta, dan untuk `rantai` judulnya tidak membocorkan nama benda.
+Tiap nomor kalimat harus ada di tabel atau di baris Cerita, tanpa kecuali. Angka diberi dua tautan di baris yang sama. Untuk `cue`, tambahkan hasil `cek_naskah.py --cue`. Untuk `storyboard`, narasinya jadi tabel Narasi dan Gambar. Judul hanya bila diminta, dan untuk `rantai` judulnya tidak membocorkan nama benda.
 
 ## Contoh
 
@@ -371,7 +372,7 @@ Habis ini mau buat apa lagi? Komen.
 
 ## Cek akhir
 
-1. Tiap kalimat berstatus. Tiap klaim punya URL yang dibuka di sesi ini dan kutipan yang menyatakan klaim itu.
+1. Tiap kalimat berstatus. Tiap klaim punya URL yang dibuka di sesi ini dan kutipan yang menyatakan klaim itu. Tiap angka punya halaman kedua.
 2. Kalimat pertama kejadian atau aksi "kamu", bukan pertanyaan dan bukan salam.
 3. Tiap masalah bisa digambar. Tiap bagian datang sesudah ada yang rusak.
 4. Tidak ada "kamu me-". Tidak ada "tidak".

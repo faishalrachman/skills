@@ -17,11 +17,11 @@ Nomor kalimat mengikuti `cek_naskah.py --nomor` untuk naskah di bagian Contoh pa
 | 20-21 | Di sekitar truk besar ada daerah yang tidak terlihat sopir, spion samping membantu melihatnya | [Vehicle blind spot](https://en.wikipedia.org/wiki/Vehicle_blind_spot), [Wing mirror](https://en.wikipedia.org/wiki/Wing_mirror) | "one of several areas around a large truck, where the truck driver cannot see"; "for the purposes of helping the driver see areas behind and to the sides of the vehicle" |
 | 22-23 | Muatan bak terbuka ditutup terpal dan diikat tali | [Flatbed truck](https://en.wikipedia.org/wiki/Flatbed_truck), [Tarpaulin](https://en.wikipedia.org/wiki/Tarpaulin) | "the load with a tarpaulin, held down by ropes"; "They are used to protect the loads of open trucks and wagons" |
 | 26-27 | Truk dengan daya angkut terbesar: BelAZ 75710, truk tambang, 450 ton | [Haul truck](https://en.wikipedia.org/wiki/Haul_truck), [BelAZ](https://en.wikipedia.org/wiki/BelAZ) | "As of 2025, the BelAZ 75710 is the truck with the highest payload capacity, 450 metric tons"; "the world largest dump truck with a load capacity of 450 tons" |
-| 27 | Ukuran bannya 59/80R63 | [BelAZ 75710](https://en.wikipedia.org/wiki/BelAZ_75710) | "it needs two 59/80R63 tires" |
+| 27 | Bannya berukuran 59/80R63, dan ban ukuran itu tingginya 4,028 meter | [BelAZ 75710](https://en.wikipedia.org/wiki/BelAZ_75710), [Caterpillar 797F](https://en.wikipedia.org/wiki/Caterpillar_797F) | "it needs two 59/80R63 tires"; "run 4.028 m (13.22 ft) tall, 5,300 kg (11,680 lb) Michelin 59/80R63 XDR" |
 | 28 | Berat semangka kurang dari 1 kg sampai lebih dari 90 kg, jadi 4,5 kg per buah masuk akal | [Watermelon](https://en.wikipedia.org/wiki/Watermelon) | "range in weight from less than 1 kilogram" |
 
 Cerita: 1-4, 24-25, 29-30
-Hitungan: kalimat 27 = (2 × 0,80 × 59 inci) + 63 inci = 157,4 inci = 4,0 meter, lebih tinggi dari dua orang yang masing-masing di bawah 2 meter.
+Hitungan: kalimat 27 = ban 4,028 meter, lebih tinggi dari dua orang yang masing-masing di bawah 2 meter. Dihitung dari ukurannya juga 4,0 meter: (2 × 0,80 × 59 inci) + 63 inci = 157,4 inci.
 Hitungan: kalimat 28 = 450.000 kg ÷ 100.000 = 4,5 kg per semangka.
 Catatan: untuk terpal, sumbernya bicara melindungi muatan, bukan menahan muatan jatuh. Untuk diesel, sumbernya bilang dipakai kebanyakan truk, bukan lebih kuat.
 

@@ -18,6 +18,7 @@ dan penanda seperti [musik] dibuang. Kalau berkasnya tabel storyboard, yang diba
 
 Referensi: tiap nomor kalimat harus muncul di tabel Referensi (klaim) atau di baris "Cerita:".
 Tiap baris tabel harus punya URL (atau "bahan user: ...") dan kutipan asli dalam tanda kutip.
+Angka bersatuan butuh dua halaman berbeda, kecuali takaran yang semuanya dari satu resep.
 
 KERAS : perbaiki. TINJAU: di luar rentang sumber, putuskan dari konteks.
 Rentang diukur dari tiga naskah di bagian Contoh pada SKILL.md. Keluar dengan kode 1 bila ada KERAS.
@@ -63,6 +64,10 @@ LABEL = re.compile(r"^\s*\**(?:hook|cta|intro|outro|scene|adegan|visual|narator|
 PENGISI = re.compile(r"\b(?:nah|jadi gini|gini loh|bayangin|ya kan|gitu loh|guys|gaes|wkwk\w*|haha\w*|hehe\w*)\b", re.I)
 EMOJI = re.compile("[\U0001F300-\U0001FAFF\u2600-\u27BF]")
 SELAMAT = re.compile(r"\bselamat,? (?:sekarang )?kamu\b", re.I)
+ANGKA = re.compile(r"(?:\d[\d.,]*|\b(?:se(?:tengah|puluh|belas|ratus|ribu|juta)|satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|"
+                   r"belas|puluh|ratus|(?:ribu|juta|miliar|triliun)(?:an)?))\s+(?:meter|senti\w*|mili\w*|kilo\w*|gram|ton|liter|derajat|"
+                   r"persen|detik|menit|jam|hari|minggu|bulan|tahun|abad|volt|watt|orang)\b", re.I)
+TAG = re.compile(r"""<(?:"[^"]*"|'[^']*'|[^'">])*>""")  # ">" di dalam atribut tidak memutus tag
 URL = re.compile(r"https?://(?:[^\s()<>\[\]|]|\([^\s()<>\[\]|]*\))+")  # tanda kurung di dalam URL ikut terbaca
 
 
@@ -124,16 +129,19 @@ def nomor_kalimat(s):
 
 
 def baca_referensi(teks):
-    """Kembalikan (daftar baris klaim, himpunan nomor cerita), atau (None, set()) bila tidak ada bagiannya."""
+    """Kembalikan (baris klaim, nomor cerita, nomor hitungan). Baris klaim None bila tidak ada bagiannya."""
     m = re.search(r"^\s*(?:#+\s*)?\**referensi\b.*$", teks, re.I | re.M)
     if not m:
-        return None, set()
-    klaim, cerita = [], set()
+        return None, set(), set()
+    klaim, cerita, hitungan = [], set(), set()
     for b in teks[m.end():].split("\n"):
         s = b.strip()
         c = re.match(r"\**cerita\b[^:]*:\**\s*(.*)", s, re.I)
+        h = re.match(r"\**hitungan\b[^:]*:\**\s*kalimat ([^=]+)=", s, re.I)
         if c:
             cerita |= nomor_kalimat(c.group(1))
+        elif h:
+            hitungan |= nomor_kalimat(h.group(1))
         elif s.startswith("|"):
             sel = [x.strip() for x in s.strip("|").split("|")]
             if re.match(r"[\d\s,\u2013-]+$", sel[0]) and re.search(r"\d", sel[0]):
@@ -143,11 +151,11 @@ def baca_referensi(teks):
                     "url": [u.rstrip(".,;") for u in URL.findall(sisa)],
                     "user": bool(re.search(r"\bbahan user\b", sisa, re.I)),
                     "kutipan": re.findall(r'["\u201c]([^"\u201c\u201d]{12,})["\u201d]', " ".join(sel[2:]))})
-    return klaim, cerita
+    return klaim, cerita, hitungan
 
 
-def periksa_referensi(teks, kal, catat):
-    klaim, cerita = baca_referensi(teks)
+def periksa_referensi(teks, kal, pola, catat):
+    klaim, cerita, hitungan = baca_referensi(teks)
     if klaim is None:
         catat(KERAS, "referensi", "tidak ada bagian Referensi; naskah tanpa sumber tidak diserahkan")
         return
@@ -168,7 +176,14 @@ def periksa_referensi(teks, kal, catat):
     if lebih:
         catat(KERAS, "referensi", "nomor kalimat di luar naskah: %s" % ", ".join(map(str, sorted(lebih))))
     rawan = re.compile(r"\d|\b(?:ter\w+ di dunia|ternyata|rahasianya|juta|miliar|triliun\w*|ribu\w*|persen|derajat)\b", re.I)
-    for i in sorted((cerita & semua) - berklaim):
+    berangka = {i: set().union(*[k["url"] for k in klaim if i in k["nomor"]])
+                for i in sorted(berklaim & semua) if i > 2 and ANGKA.search(kal[i - 1])  # dua kalimat pembuka: waktu cerita
+                and not any(k["user"] for k in klaim if i in k["nomor"])}
+    satu_resep = pola == "pemanasan" and berangka and set.intersection(*berangka.values())
+    for i, halaman in berangka.items():
+        if len(halaman) < 2 and not satu_resep:
+            catat(TINJAU, "angka", "kalimat %d memuat angka dari satu halaman; cocokkan ke halaman kedua: %s" % (i, kal[i - 1][:60]))
+    for i in sorted((cerita & semua) - berklaim - hitungan):
         if rawan.search(kal[i - 1]):
             catat(TINJAU, "cerita", "kalimat %d ditandai cerita tapi memuat angka atau kejutan: %s" % (i, kal[i - 1][:60]))
 
@@ -180,9 +195,21 @@ def rata(s):
     return re.sub(r"\s+", " ", re.sub(r"\s+([.,;:)])", r"\1", s)).strip()
 
 
+def pangkat(m):
+    """Catatan kaki dibuang, pangkat jadi ^ (2^128), sisanya tetap (24th). Pangkat yang hilang mengubah angka."""
+    depan, atribut = m.group(1), m.group(2)
+    isi = html.unescape(TAG.sub("", m.group(3))).strip()
+    if "[" in isi or re.search(r"reference|noprint", atribut):
+        return depan
+    if not re.match(r"[-+\u2212]?\d", isi):
+        return depan + isi
+    nomor_catatan = re.search(r"[^\W\d]$|[.,;:!?\"\u201d]$", depan) and not re.search(r"(?:^|[\d\s/])(?:[kcmn]?m|ft|s)$", depan)
+    return depan if nomor_catatan else depan + "^" + isi
+
+
 def ambil(url):
     """Isi halaman tanpa tag, satu paragraf per baris. Disimpan sejam supaya situsnya tidak dihantam berulang."""
-    simpan = os.path.join(SIMPANAN, hashlib.sha1(url.encode()).hexdigest())
+    simpan = os.path.join(SIMPANAN, hashlib.sha1(("2 " + url).encode()).hexdigest())
     if os.path.exists(simpan) and time.time() - os.path.getmtime(simpan) < 3600:
         return open(simpan, encoding="utf-8").read()
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; cek-naskah)"})
@@ -198,9 +225,10 @@ def ambil(url):
                 raise
             tunggu = e.headers.get("Retry-After") or ""
             time.sleep(min(int(tunggu) if tunggu.isdigit() else 5 * (coba + 1), 20))
-    isi = re.sub(r"(?is)<(script|style|sup)\b.*?</\1>", "", isi)
+    isi = re.sub(r"(?is)<(script|style)\b.*?</\1>", "", isi)
+    isi = re.sub(r"(?is)([^\s<>]*)<sup\b([^>]*)>(.*?)</sup>", pangkat, isi)
     isi = re.sub(r"(?i)<(?:br|/p|/li|/td|/h\d|/div)[^>]*>", "\n", re.sub(r"\s+", " ", isi))
-    isi = html.unescape(re.sub(r"(?s)<[^>]+>", "", isi))
+    isi = html.unescape(TAG.sub("", isi))
     isi = "\n".join(x for x in (re.sub(r"\s+", " ", b).strip() for b in isi.split("\n")) if x)
     try:
         os.makedirs(SIMPANAN, exist_ok=True)
@@ -228,6 +256,9 @@ def ambil_semua(urls):
                 hasil[u] = e
         return hasil
 
+    for berkas in os.scandir(SIMPANAN) if os.path.isdir(SIMPANAN) else ():
+        if time.time() - berkas.stat().st_mtime > 3600:
+            os.remove(berkas.path)
     semua = {}
     if per_situs:
         with concurrent.futures.ThreadPoolExecutor(min(8, len(per_situs))) as kolam:
@@ -339,7 +370,7 @@ def periksa(teks, pola=None, durasi=None, kpm=136.0, referensi=True):
         catat(KERAS, "tanda", "ada emoji, tagar, atau em dash")
 
     if referensi:
-        periksa_referensi(teks, kal, catat)
+        periksa_referensi(teks, kal, pola, catat)
 
     # --- TINJAU ---
     for w, ganti in LONGGAR.items():
